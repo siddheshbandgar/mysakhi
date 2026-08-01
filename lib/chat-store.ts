@@ -27,9 +27,31 @@ export async function saveChat(
 ) {
   const doc = chatDoc(uid, chatId);
   if (!doc) return;
-  // Firestore rejects nested arrays/undefined; UIMessages are JSON-safe
-  // once round-tripped.
-  const safe = JSON.parse(JSON.stringify(messages));
+
+  // Store the whole conversation as a single JSON *string*.
+  //
+  // Firestore cannot represent an array directly containing another array
+  // ("invalid nested entity"), and tool results routinely contain them —
+  // e.g. Composio search responses. Serializing sidesteps Firestore's type
+  // system entirely. We only ever read the blob back whole, never query
+  // inside it, so there's nothing to gain from a structured shape.
+  const json = JSON.stringify(messages);
+
+  // Firestore's hard limit is 1 MiB per document. Long chats with big tool
+  // outputs can approach it; drop the oldest messages rather than failing.
+  const MAX_BYTES = 900_000;
+  let payload = json;
+  if (Buffer.byteLength(payload, 'utf8') > MAX_BYTES) {
+    const trimmed = [...messages];
+    while (
+      trimmed.length > 1 &&
+      Buffer.byteLength(JSON.stringify(trimmed), 'utf8') > MAX_BYTES
+    ) {
+      trimmed.shift();
+    }
+    payload = JSON.stringify(trimmed);
+  }
+
   await doc.set(
     {
       createdAt: FieldValue.serverTimestamp(),
@@ -37,7 +59,7 @@ export async function saveChat(
     },
     { merge: true }
   );
-  await doc.collection('data').doc('messages').set({ messages: safe });
+  await doc.collection('data').doc('messages').set({ messagesJson: payload });
 }
 
 export async function loadChat(
@@ -48,7 +70,16 @@ export async function loadChat(
   if (!doc) return null;
   const snap = await doc.collection('data').doc('messages').get();
   if (!snap.exists) return null;
-  return (snap.data()?.messages as UIMessage[]) ?? null;
+  const data = snap.data();
+  if (typeof data?.messagesJson === 'string') {
+    try {
+      return JSON.parse(data.messagesJson) as UIMessage[];
+    } catch {
+      return null;
+    }
+  }
+  // Chats written before messages were serialized.
+  return (data?.messages as UIMessage[]) ?? null;
 }
 
 export async function setChatTitle(uid: string, chatId: string, title: string) {

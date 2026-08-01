@@ -69,8 +69,14 @@ export async function POST(req: Request) {
   return result.toUIMessageStreamResponse({
     originalMessages: messages,
     onFinish: async ({ messages: finalMessages }) => {
-      if (chatId) {
+      if (!chatId) return;
+      // Persistence is best-effort: onFinish runs while the response is
+      // still being piped, so throwing here kills an answer the user has
+      // already read on screen. Log and move on instead.
+      try {
         await saveChat(uid, chatId, finalMessages);
+      } catch (err) {
+        console.error('Failed to save chat', chatId, err);
       }
     },
   });
