@@ -29,7 +29,7 @@ function ConnectCard({ url }: { url: string }) {
       href={url}
       target="_blank"
       rel="noreferrer"
-      className="my-1 flex w-fit items-center gap-2 rounded-lg border border-blue-800 bg-blue-950/40 px-4 py-2 text-sm text-blue-300 hover:bg-blue-950"
+      className="my-2 flex w-fit items-center gap-2 rounded-xl border border-violet-400/30 bg-violet-400/10 px-4 py-2.5 text-sm font-medium text-violet-200 transition hover:bg-violet-400/15"
     >
       <span>🔗</span>
       <span>Connect app — opens authorization page</span>
@@ -46,22 +46,25 @@ export function Message({ message }: { message: UIMessage }) {
       .map(p => (p as { text: string }).text)
       .join('');
     return (
-      <div className="flex justify-end">
-        <div className="max-w-[80%] rounded-2xl rounded-br-sm bg-blue-600 px-4 py-2 text-sm text-white">
+      <div className="flex items-end justify-end gap-2.5">
+        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-gradient-to-br from-violet-500 to-indigo-600 px-4 py-2.5 text-sm leading-6 text-white shadow-md shadow-indigo-950/20 sm:max-w-[80%]">
           <p className="whitespace-pre-wrap">{text}</p>
         </div>
+        <span className="mb-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-[10px] font-semibold text-zinc-300">You</span>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-1">
-      {message.parts.map((part, i) => {
+    <div className="flex items-start gap-3">
+      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-400 to-indigo-600 text-[11px] font-bold text-white shadow-lg shadow-violet-950/30">S</span>
+      <div className="min-w-0 flex-1 space-y-1">
+        {message.parts.map((part, i) => {
         if (part.type === 'text') {
           return (
             <div
               key={i}
-              className="prose prose-invert prose-sm max-w-none text-sm leading-relaxed text-zinc-200 [&_a]:text-blue-400 [&_code]:rounded [&_code]:bg-zinc-800 [&_code]:px-1 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-zinc-900 [&_pre]:p-3"
+              className="prose prose-invert prose-sm max-w-none text-sm leading-7 text-zinc-200 [&_a]:font-medium [&_a]:text-violet-300 [&_a]:no-underline hover:[&_a]:text-violet-200 [&_blockquote]:border-violet-400/50 [&_code]:rounded-md [&_code]:bg-zinc-800 [&_code]:px-1.5 [&_code]:py-0.5 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-zinc-800 [&_pre]:bg-zinc-900 [&_pre]:p-3"
             >
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
                 {part.text}
@@ -104,7 +107,8 @@ export function Message({ message }: { message: UIMessage }) {
           );
         }
         return null;
-      })}
+        })}
+      </div>
     </div>
   );
 }

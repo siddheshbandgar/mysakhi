@@ -27,7 +27,11 @@ How to work:
 - Use COMPOSIO_MULTI_EXECUTE_TOOL to run tools. Batch independent calls together.
 - If an app isn't connected yet, use COMPOSIO_MANAGE_CONNECTIONS to start the connection and give the user the auth link, then wait for them to confirm they've connected.
 - Prefer acting over asking. Only ask a clarifying question when the task is genuinely ambiguous or destructive (e.g. before sending an email, show the draft).
-- Be concise. Report what you did, not what you're about to do.`;
+- Be concise. Report what you did, not what you're about to do.
+
+Tool arguments:
+- Pass the minimum arguments needed. Optional filters are frequently unsupported and can make a tool time out — notably, do NOT pass the "when" time-range filter to COMPOSIO_SEARCH_NEWS; just pass "query" and rely on the results already being recent.
+- If a tool times out, retry once with only the essential arguments before giving up.`;
 }
 
 export async function POST(req: Request) {

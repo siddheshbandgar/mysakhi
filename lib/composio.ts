@@ -33,6 +33,53 @@ export const TOOLKITS = [
   'composio_search', // web search, no auth needed
 ];
 
+// Some Composio tool executions hang indefinitely instead of erroring
+// (observed: COMPOSIO_SEARCH_NEWS with the `when` time-filter never
+// returns). A hung tool call freezes the whole agent loop, so the stream
+// never finishes and the UI spins forever. Cap every execution.
+const TOOL_TIMEOUT_MS = 45_000;
+
+type ExecutableTool = {
+  execute?: (input: unknown, options: unknown) => Promise<unknown>;
+};
+
+/**
+ * Wrap each tool's execute so a slow/hung call resolves as a normal tool
+ * *error result* rather than hanging. Returning (instead of throwing) hands
+ * the failure back to the model, which can then retry with different
+ * arguments or tell the user — the loop keeps moving either way.
+ */
+function withExecutionTimeout<T extends Record<string, unknown>>(tools: T): T {
+  const wrapped = Object.entries(tools).map(([name, tool]) => {
+    const t = tool as ExecutableTool;
+    if (typeof t?.execute !== 'function') return [name, tool];
+
+    const original = t.execute.bind(t);
+    const execute = async (input: unknown, options: unknown) => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const timeout = new Promise<'__timeout__'>(resolve => {
+        timer = setTimeout(() => resolve('__timeout__'), TOOL_TIMEOUT_MS);
+      });
+      try {
+        const result = await Promise.race([original(input, options), timeout]);
+        if (result === '__timeout__') {
+          return {
+            successful: false,
+            error: `Tool execution timed out after ${TOOL_TIMEOUT_MS / 1000}s and was aborted. The tool may not support one of the arguments provided. Retry with only the essential arguments (e.g. just "query"), or use a different tool.`,
+          };
+        }
+        return result;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    return [name, { ...(tool as object), execute }];
+  });
+
+  return Object.fromEntries(wrapped) as T;
+}
+
 /**
  * Create a Tool Router session scoped to one user and return AI SDK tools.
  *
@@ -50,5 +97,5 @@ export async function getToolsForUser(userId: string) {
     toolkits: TOOLKITS,
     manageConnections: true,
   });
-  return session.tools();
+  return withExecutionTimeout(await session.tools());
 }

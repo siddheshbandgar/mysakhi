@@ -62,13 +62,14 @@ export function ToolStatus({ part }: { part: ToolPartLike }) {
   if (errored) label = `Failed: ${display.appName}`;
 
   return (
-    <div className="my-1">
+    <div className="my-2">
       <button
         onClick={() => setOpen(o => !o)}
-        className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs transition-colors ${
+        aria-expanded={open}
+        className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs transition-colors ${
           errored
             ? 'border-red-800 bg-red-950/50 text-red-300'
-            : 'border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500'
+            : 'border-zinc-700 bg-zinc-900/80 text-zinc-300 hover:border-violet-400/30 hover:bg-zinc-900'
         }`}
       >
         <span className="flex -space-x-1">
@@ -86,7 +87,7 @@ export function ToolStatus({ part }: { part: ToolPartLike }) {
         )}
       </button>
       {open && (
-        <div className="mt-1 max-h-64 space-y-2 overflow-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-[11px] text-zinc-400">
+        <div className="mt-1 max-h-64 space-y-2 overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-[11px] text-zinc-400">
           <div>
             <div className="mb-1 font-semibold text-zinc-500">
               {part.toolName} — input
