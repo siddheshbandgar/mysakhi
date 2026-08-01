@@ -23,9 +23,12 @@ type ToolPartLike = {
 function AppLogo({ slug, name }: { slug: string; name: string }) {
   const url = logoUrl(slug);
   const [failed, setFailed] = useState(false);
+  const ring = 'h-[15px] w-[15px] shrink-0 rounded-[4px] ring-1 ring-line';
   if (!url || failed) {
     return (
-      <span className="flex h-4 w-4 items-center justify-center rounded bg-zinc-700 text-[9px] font-bold text-zinc-300">
+      <span
+        className={`${ring} flex items-center justify-center bg-overlay text-[8px] font-semibold uppercase text-fg-muted`}
+      >
         {name.charAt(0)}
       </span>
     );
@@ -35,9 +38,30 @@ function AppLogo({ slug, name }: { slug: string; name: string }) {
     <img
       src={url}
       alt={name}
-      className="h-4 w-4 rounded"
+      className={`${ring} object-contain`}
       onError={() => setFailed(true)}
     />
+  );
+}
+
+function Chevron({ open }: { open: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 12 12"
+      aria-hidden="true"
+      className={`h-3 w-3 shrink-0 text-fg-faint transition-transform duration-200 ease-swift ${
+        open ? 'rotate-180' : ''
+      }`}
+    >
+      <path
+        d="M3 4.75 6 7.75l3-3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 
@@ -61,18 +85,22 @@ export function ToolStatus({ part }: { part: ToolPartLike }) {
   }
   if (errored) label = `Failed: ${display.appName}`;
 
+  const tone = errored
+    ? 'border-[var(--danger-line)] bg-[var(--danger-wash)] hover:bg-[var(--danger-wash-hover)]'
+    : running
+      ? 'border-[var(--accent-line)] bg-[var(--accent-wash)]'
+      : 'border-line bg-raised hover:border-line-strong hover:bg-overlay';
+
   return (
-    <div className="my-2">
+    <div className="rise">
       <button
+        type="button"
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
-        className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-xs transition-colors ${
-          errored
-            ? 'border-red-800 bg-red-950/50 text-red-300'
-            : 'border-zinc-700 bg-zinc-900/80 text-zinc-300 hover:border-violet-400/30 hover:bg-zinc-900'
-        }`}
+        aria-label={`${label} — show raw tool call`}
+        className={`flex max-w-full items-center gap-2 rounded-lg border py-1.5 pl-2 pr-2.5 text-xs transition-colors duration-200 ${tone}`}
       >
-        <span className="flex -space-x-1">
+        <span className="flex shrink-0 -space-x-1">
           {apps.map(slug => (
             <AppLogo
               key={slug}
@@ -81,34 +109,103 @@ export function ToolStatus({ part }: { part: ToolPartLike }) {
             />
           ))}
         </span>
-        <span>{label}</span>
-        {running && (
-          <span className="h-2 w-2 animate-pulse rounded-full bg-blue-400" />
+
+        <span
+          className={`truncate ${
+            errored
+              ? 'text-danger'
+              : running
+                ? 'sweep font-medium'
+                : 'text-fg-muted'
+          }`}
+        >
+          {label}
+        </span>
+
+        {running ? (
+          <span
+            aria-hidden="true"
+            className="breathe h-[5px] w-[5px] shrink-0 rounded-full bg-accent"
+          />
+        ) : errored ? (
+          <svg
+            viewBox="0 0 12 12"
+            aria-hidden="true"
+            className="h-3 w-3 shrink-0 text-danger"
+          >
+            <path
+              d="M6 3.2v3.1M6 8.6h.01"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+            />
+          </svg>
+        ) : (
+          <svg
+            viewBox="0 0 12 12"
+            aria-hidden="true"
+            className="h-3 w-3 shrink-0 text-fg-faint"
+          >
+            <path
+              d="M2.6 6.3 4.9 8.6 9.4 4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
         )}
+
+        <span className="ml-0.5 border-l border-line-strong pl-1.5">
+          <Chevron open={open} />
+        </span>
       </button>
+
       {open && (
-        <div className="mt-1 max-h-64 space-y-2 overflow-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-[11px] text-zinc-400">
-          <div>
-            <div className="mb-1 font-semibold text-zinc-500">
-              {part.toolName} — input
-            </div>
-            <pre className="overflow-x-auto whitespace-pre-wrap break-all">
+        <div className="rise mt-1.5 overflow-hidden rounded-lg border border-line bg-panel">
+          <div className="max-h-72 overflow-auto">
+            <Section title={part.toolName} kicker="input">
               {JSON.stringify(part.input, null, 2)}
-            </pre>
-          </div>
-          {part.output !== undefined && (
-            <div>
-              <div className="mb-1 font-semibold text-zinc-500">output</div>
-              <pre className="overflow-x-auto whitespace-pre-wrap break-all">
+            </Section>
+            {part.output !== undefined && (
+              <Section title="Result" kicker="output">
                 {JSON.stringify(part.output, null, 2)?.slice(0, 4000)}
-              </pre>
-            </div>
-          )}
-          {part.errorText && (
-            <div className="text-red-400">{part.errorText}</div>
-          )}
+              </Section>
+            )}
+            {part.errorText && (
+              <div className="border-t border-line px-3 py-2.5 text-xs text-danger">
+                {part.errorText}
+              </div>
+            )}
+          </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function Section({
+  title,
+  kicker,
+  children,
+}: {
+  title: string;
+  kicker: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="border-b border-line last:border-b-0">
+      <div className="flex items-baseline gap-2 border-b border-line bg-[var(--section-head)] px-3 py-1.5">
+        <span className="truncate font-mono text-2xs text-fg-subtle">
+          {title}
+        </span>
+        <span className="ml-auto shrink-0 text-2xs uppercase tracking-[0.14em] text-fg-faint">
+          {kicker}
+        </span>
+      </div>
+      <pre className="payload px-3 py-2.5">{children}</pre>
     </div>
   );
 }

@@ -29,11 +29,50 @@ function ConnectCard({ url }: { url: string }) {
       href={url}
       target="_blank"
       rel="noreferrer"
-      className="my-2 flex w-fit items-center gap-2 rounded-xl border border-violet-400/30 bg-violet-400/10 px-4 py-2.5 text-sm font-medium text-violet-200 transition hover:bg-violet-400/15"
+      className="group flex w-fit items-center gap-2.5 rounded-lg border border-[var(--accent-line)] bg-[var(--accent-wash)] py-2 pl-3 pr-2.5 text-sm font-medium text-accent transition-colors hover:border-[var(--accent-line-hover)] hover:bg-[var(--accent-wash-hover)]"
     >
-      <span>🔗</span>
-      <span>Connect app — opens authorization page</span>
+      <span>Connect app</span>
+      <span className="text-fg-subtle">authorize in a new tab</span>
+      <svg viewBox="0 0 12 12" aria-hidden="true" className="h-3 w-3">
+        <path
+          d="M4.2 2.4h5.4v5.4M9.6 2.4 2.4 9.6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
     </a>
+  );
+}
+
+/** Two circles, overlapping. The company you keep. */
+function Mark() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" className="h-[15px] w-[15px]">
+      <path
+        d="M10 6.312A4.4 4.4 0 0 1 10 13.688 4.4 4.4 0 0 1 10 6.312Z"
+        fill="currentColor"
+        opacity="0.9"
+      />
+      <circle
+        cx="7.6"
+        cy="10"
+        r="4.4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <circle
+        cx="12.4"
+        cy="10"
+        r="4.4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+    </svg>
   );
 }
 
@@ -46,67 +85,71 @@ export function Message({ message }: { message: UIMessage }) {
       .map(p => (p as { text: string }).text)
       .join('');
     return (
-      <div className="flex items-end justify-end gap-2.5">
-        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-gradient-to-br from-violet-500 to-indigo-600 px-4 py-2.5 text-sm leading-6 text-white shadow-md shadow-indigo-950/20 sm:max-w-[80%]">
+      <div className="rise flex justify-end pl-8">
+        <div className="max-w-[85%] rounded-2xl rounded-br-md border border-line bg-raised px-3.5 py-2.5 text-md leading-relaxed text-fg sm:max-w-[78%]">
           <p className="whitespace-pre-wrap">{text}</p>
         </div>
-        <span className="mb-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-800 text-[10px] font-semibold text-zinc-300">You</span>
       </div>
     );
   }
 
   return (
-    <div className="flex items-start gap-3">
-      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-400 to-indigo-600 text-[11px] font-bold text-white shadow-lg shadow-violet-950/30">S</span>
-      <div className="min-w-0 flex-1 space-y-1">
+    <div className="rise flex items-start gap-3.5">
+      <span
+        aria-hidden="true"
+        className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-line bg-raised text-fg-subtle"
+      >
+        <Mark />
+      </span>
+      <div className="min-w-0 flex-1 space-y-3">
         {message.parts.map((part, i) => {
-        if (part.type === 'text') {
-          return (
-            <div
-              key={i}
-              className="prose prose-invert prose-sm max-w-none text-sm leading-7 text-zinc-200 [&_a]:font-medium [&_a]:text-violet-300 [&_a]:no-underline hover:[&_a]:text-violet-200 [&_blockquote]:border-violet-400/50 [&_code]:rounded-md [&_code]:bg-zinc-800 [&_code]:px-1.5 [&_code]:py-0.5 [&_pre]:overflow-x-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-zinc-800 [&_pre]:bg-zinc-900 [&_pre]:p-3"
-            >
-              <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                {part.text}
-              </ReactMarkdown>
-            </div>
-          );
-        }
-        if (part.type === 'reasoning') {
-          return (
-            <p key={i} className="text-xs italic text-zinc-500">
-              {part.text}
-            </p>
-          );
-        }
-        const isToolPart =
-          part.type === 'dynamic-tool' || part.type.startsWith('tool-');
-        if (isToolPart) {
-          const toolPart = part as unknown as {
-            type: string;
-            toolName?: string;
-            state: string;
-            input?: unknown;
-            output?: unknown;
-            errorText?: string;
-          };
-          const toolName =
-            toolPart.toolName ?? toolPart.type.replace(/^tool-/, '');
-          const connectUrls =
-            toolName.toUpperCase() === 'COMPOSIO_MANAGE_CONNECTIONS' &&
-            toolPart.state === 'output-available'
-              ? extractConnectUrls(toolPart.output)
-              : [];
-          return (
-            <div key={i}>
-              <ToolStatus part={{ ...toolPart, toolName }} />
-              {connectUrls.map(url => (
-                <ConnectCard key={url} url={url} />
-              ))}
-            </div>
-          );
-        }
-        return null;
+          if (part.type === 'text') {
+            return (
+              <div key={i} className="md">
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                  {part.text}
+                </ReactMarkdown>
+              </div>
+            );
+          }
+          if (part.type === 'reasoning') {
+            return (
+              <div key={i} className="border-l border-line-strong pl-3">
+                <p className="mb-1 text-2xs font-medium uppercase tracking-[0.14em] text-fg-faint">
+                  Reasoning
+                </p>
+                <p className="text-sm leading-6 text-fg-subtle">{part.text}</p>
+              </div>
+            );
+          }
+          const isToolPart =
+            part.type === 'dynamic-tool' || part.type.startsWith('tool-');
+          if (isToolPart) {
+            const toolPart = part as unknown as {
+              type: string;
+              toolName?: string;
+              state: string;
+              input?: unknown;
+              output?: unknown;
+              errorText?: string;
+            };
+            const toolName =
+              toolPart.toolName ?? toolPart.type.replace(/^tool-/, '');
+            const connectUrls =
+              toolName.toUpperCase() === 'COMPOSIO_MANAGE_CONNECTIONS' &&
+              toolPart.state === 'output-available'
+                ? extractConnectUrls(toolPart.output)
+                : [];
+            return (
+              <div key={i} className="space-y-2">
+                <ToolStatus part={{ ...toolPart, toolName }} />
+                {connectUrls.map(url => (
+                  <ConnectCard key={url} url={url} />
+                ))}
+              </div>
+            );
+          }
+          return null;
         })}
       </div>
     </div>

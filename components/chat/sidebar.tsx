@@ -2,6 +2,34 @@
 
 import type { ChatMeta } from '@/lib/types';
 
+/** Two circles, overlapping. The company you keep. */
+function Mark() {
+  return (
+    <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5 text-fg">
+      <path
+        d="M10 6.312A4.4 4.4 0 0 1 10 13.688 4.4 4.4 0 0 1 10 6.312Z"
+        fill="var(--color-accent)"
+      />
+      <circle
+        cx="7.6"
+        cy="10"
+        r="4.4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+      <circle
+        cx="12.4"
+        cy="10"
+        r="4.4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+    </svg>
+  );
+}
+
 export function Sidebar({
   chats,
   activeChatId,
@@ -29,81 +57,147 @@ export function Sidebar({
         <button
           aria-label="Close navigation"
           onClick={onClose}
-          className="fixed inset-0 z-30 bg-zinc-950/70 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-30 bg-[var(--scrim)] backdrop-blur-[2px] md:hidden"
         />
       )}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-zinc-800 bg-zinc-950/95 shadow-2xl shadow-black/40 backdrop-blur-xl transition-transform duration-200 md:static md:h-full md:w-64 md:translate-x-0 md:shadow-none ${
-          mobileOpen ? 'translate-x-0' : ''
+        className={`fixed inset-y-0 left-0 z-40 flex w-[264px] flex-col border-r border-line bg-panel shadow-[var(--drawer-shadow)] transition-[transform,visibility] duration-300 ease-swift md:static md:h-full md:w-[248px] md:visible md:translate-x-0 md:shadow-none ${
+          mobileOpen ? 'visible translate-x-0' : 'invisible -translate-x-full'
         }`}
       >
-      <div className="flex items-center justify-between px-3 pb-3 pt-4">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-violet-400 to-indigo-600 text-xs font-bold text-white shadow-lg shadow-violet-950/30">S</span>
-          <span className="text-sm font-semibold tracking-tight text-zinc-100">MySakhi</span>
-        </div>
-        <button
-          onClick={onNew}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-zinc-500 hover:bg-zinc-800"
-        >
-          <span className="text-base leading-none">+</span> New
-        </button>
-      </div>
-      <div className="mx-3 mb-3 rounded-lg border border-violet-400/10 bg-violet-400/[0.06] px-3 py-2 text-[11px] leading-4 text-zinc-400">
-        Ask, plan, and take action from one place.
-      </div>
-      <nav className="flex-1 space-y-1 overflow-y-auto px-2 pb-3" aria-label="Chat history">
-        <p className="px-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-600">Recent chats</p>
-        {chats.map(chat => (
-          <div
-            key={chat.id}
-            className={`group flex items-center rounded-lg px-2.5 py-2 text-sm transition-colors ${
-              chat.id === activeChatId
-                ? 'bg-zinc-800/90 text-zinc-100 shadow-sm'
-                : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200'
-            }`}
-          >
-            <button
-              onClick={() => {
-                onSelect(chat.id);
-                onClose?.();
-              }}
-              className="min-w-0 flex-1 truncate text-left"
-            >
-              {chat.title}
-            </button>
-            <button
-              onClick={() => onDelete(chat.id)}
-              aria-label={`Delete ${chat.title}`}
-              className="ml-1 hidden rounded p-0.5 text-zinc-500 transition hover:bg-red-400/10 hover:text-red-300 group-hover:block focus:block"
-              title="Delete chat"
-            >
-              ×
-            </button>
-          </div>
-        ))}
-        {chats.length === 0 && (
-          <div className="px-2 py-5 text-xs leading-5 text-zinc-600">
-            Conversations you start will appear here.
-          </div>
-        )}
-      </nav>
-      <div className="border-t border-zinc-800 p-3">
-        <div className="flex items-center gap-2.5 rounded-lg px-1 py-1">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-zinc-600 to-zinc-800 text-[10px] font-semibold text-zinc-200">
-            {userLabel.charAt(0).toUpperCase()}
+        <div className="flex h-14 shrink-0 items-center gap-2.5 px-4">
+          <Mark />
+          <span className="text-sm font-semibold tracking-tight text-fg">
+            MySakhi
           </span>
-          <span className="min-w-0 flex-1 truncate text-xs text-zinc-500">{userLabel}</span>
-          {onSignOut && (
-            <button
-              onClick={onSignOut}
-              className="text-xs text-zinc-500 transition hover:text-zinc-200"
-            >
-              Sign out
-            </button>
-          )}
         </div>
-      </div>
+
+        <div className="px-3 pb-3">
+          <button
+            onClick={onNew}
+            className="flex w-full items-center gap-2 rounded-lg border border-line bg-raised px-2.5 py-2 text-sm font-medium text-fg transition-colors hover:border-line-strong hover:bg-overlay"
+          >
+            <svg
+              viewBox="0 0 14 14"
+              aria-hidden="true"
+              className="h-3.5 w-3.5 text-fg-subtle"
+            >
+              <path
+                d="M7 2.6v8.8M2.6 7h8.8"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+            New chat
+          </button>
+        </div>
+
+        <nav
+          className="flex-1 overflow-y-auto px-3 pb-3"
+          aria-label="Chat history"
+        >
+          <p className="px-2 pb-1.5 pt-1 text-2xs font-medium uppercase tracking-[0.14em] text-fg-faint">
+            Recent
+          </p>
+          <ul className="space-y-px">
+            {chats.map(chat => {
+              const active = chat.id === activeChatId;
+              return (
+                <li
+                  key={chat.id}
+                  className={`group relative flex items-center rounded-lg transition-colors ${
+                    active ? 'bg-raised' : 'hover:bg-[var(--row-hover)]'
+                  }`}
+                >
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-1/2 h-3.5 w-[2px] -translate-y-1/2 rounded-full bg-accent"
+                    />
+                  )}
+                  <button
+                    onClick={() => {
+                      onSelect(chat.id);
+                      onClose?.();
+                    }}
+                    aria-current={active ? 'page' : undefined}
+                    className={`min-w-0 flex-1 truncate py-[7px] pl-2.5 pr-1 text-left text-sm transition-colors ${
+                      active
+                        ? 'text-fg'
+                        : 'text-fg-muted group-hover:text-fg'
+                    }`}
+                  >
+                    {chat.title}
+                  </button>
+                  <button
+                    onClick={() => onDelete(chat.id)}
+                    aria-label={`Delete ${chat.title}`}
+                    title="Delete chat"
+                    className="mr-1.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-fg-faint opacity-0 transition hover:bg-[var(--danger-wash)] hover:text-danger focus-visible:opacity-100 group-hover:opacity-100"
+                  >
+                    <svg
+                      viewBox="0 0 14 14"
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5"
+                    >
+                      <path
+                        d="M3 4.2h8M5.6 4.2V3.1h2.8v1.1M4.1 4.2l.5 6.4h4.8l.5-6.4"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          {chats.length === 0 && (
+            <p className="px-2 py-3 text-xs leading-5 text-fg-faint">
+              Conversations you start
+              <br />
+              will appear here.
+            </p>
+          )}
+        </nav>
+
+        <div className="shrink-0 border-t border-line p-3">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line bg-raised text-2xs font-semibold uppercase text-fg-muted">
+              {userLabel.charAt(0)}
+            </span>
+            <span className="min-w-0 flex-1 truncate text-xs text-fg-subtle">
+              {userLabel}
+            </span>
+            {onSignOut && (
+              <button
+                onClick={onSignOut}
+                aria-label="Sign out"
+                title="Sign out"
+                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-fg-faint transition-colors hover:bg-overlay hover:text-fg"
+              >
+                <svg
+                  viewBox="0 0 14 14"
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5"
+                >
+                  <path
+                    d="M5.6 2.6H3.2v8.8h2.4M7.4 7h4.2M9.8 5l2 2-2 2"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            )}
+          </div>
+        </div>
       </aside>
     </>
   );

@@ -1,50 +1,311 @@
 @import "tailwindcss";
 
+/* ============================================================
+   MySakhi design tokens
+
+   Two first-class themes, both declared as complete palettes.
+
+   Dark is the default and lives in @theme; light overrides the
+   same custom properties under [data-theme="light"]. The light
+   palette is not an inversion — surfaces are warm paper rather
+   than flipped greys, and the accent drops to a saturated ochre
+   so it still carries ~5:1 against white, where the bright amber
+   would have vanished.
+
+   Declared as plain custom-property overrides rather than
+   light-dark(): same result, but no floor of Chrome 123 /
+   Safari 17.5, and the switch stays a property change the
+   cascade already knows how to invalidate.
+   ============================================================ */
+
+@theme {
+  /* --- Surfaces --------------------------------------------
+     panel recedes, canvas reads, raised lifts. True in both
+     themes, which is why the semantics survive the switch.    */
+  --color-panel: #0a0a0b; /* sidebar / chrome  */
+  --color-canvas: #0e0e10; /* reading surface   */
+  --color-raised: #17171a; /* composer, chips   */
+  --color-overlay: #202024; /* hover / pressed   */
+
+  /* --- Hairlines -------------------------------------------- */
+  --color-line: #1f1f23;
+  --color-line-strong: #2c2c32;
+
+  /* --- Type colour: four steps, no more --------------------- */
+  --color-fg: #ececee;
+  --color-fg-muted: #9c9ca4;
+  --color-fg-subtle: #6c6c75;
+  --color-fg-faint: #494950;
+
+  /* --- The single accent ------------------------------------
+     Reserved for: live state, focus, active selection, links,
+     one punctuation mark in the wordmark. Nowhere else.        */
+  --color-accent: #e8a54a;
+  --color-accent-dim: #a9762f;
+
+  --color-danger: #ef7d6d;
+
+  /* --- Solid buttons ----------------------------------------
+     Paper on ink / ink on paper. Needs its own token because
+     "the high-contrast one" flips direction between themes.    */
+  --color-solid: #ececee;
+  --color-solid-hover: #ffffff;
+  --color-on-solid: #0e0e10;
+
+  /* --- Typefaces -------------------------------------------- */
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  /* --- Type scale -------------------------------------------
+     Retuned for a dense product UI: 11 / 12 / 13 / 14 / 15 for
+     interface text, then a widening display ramp with tracking
+     that tightens as size grows.                               */
+  --text-2xs: 0.6875rem; /* 11 */
+  --text-2xs--line-height: 1.0625rem;
+  --text-2xs--letter-spacing: 0.005em;
+  --text-xs: 0.75rem; /* 12 */
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.8125rem; /* 13 */
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem; /* 14 */
+  --text-base--line-height: 1.5rem;
+  --text-md: 0.9375rem; /* 15 */
+  --text-md--line-height: 1.6875rem;
+  --text-lg: 1.0625rem; /* 17 */
+  --text-lg--line-height: 1.625rem;
+  --text-lg--letter-spacing: -0.01em;
+  --text-xl: 1.25rem; /* 20 */
+  --text-xl--line-height: 1.75rem;
+  --text-xl--letter-spacing: -0.015em;
+  --text-2xl: 1.5rem; /* 24 */
+  --text-2xl--line-height: 1.9rem;
+  --text-2xl--letter-spacing: -0.02em;
+  --text-3xl: 1.875rem; /* 30 */
+  --text-3xl--line-height: 2.25rem;
+  --text-3xl--letter-spacing: -0.028em;
+  --text-4xl: 2.375rem; /* 38 */
+  --text-4xl--line-height: 2.625rem;
+  --text-4xl--letter-spacing: -0.032em;
+  --text-5xl: 3rem; /* 48 */
+  --text-5xl--line-height: 3.15rem;
+  --text-5xl--letter-spacing: -0.038em;
+  --text-6xl: 3.875rem; /* 62 */
+  --text-6xl--line-height: 4rem;
+  --text-6xl--letter-spacing: -0.042em;
+
+  --ease-swift: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ------------------------------------------------------------
+   Tints, scrims and shadows — dark.
+
+   Declared per-theme rather than as `/opacity` modifiers on
+   purpose: a 5% amber wash that reads perfectly on near-black is
+   invisible on white, so the themes need genuinely different
+   strengths, not the same alpha.
+   ------------------------------------------------------------ */
 :root {
-  --background: #09090b;
-  --foreground: #f4f4f5;
+  color-scheme: dark;
+
+  --accent-wash: rgb(232 165 74 / 0.05);
+  --accent-wash-hover: rgb(232 165 74 / 0.09);
+  --accent-line: rgb(232 165 74 / 0.26);
+  --accent-line-hover: rgb(232 165 74 / 0.5);
+
+  --danger-wash: rgb(239 125 109 / 0.07);
+  --danger-wash-hover: rgb(239 125 109 / 0.12);
+  --danger-line: rgb(239 125 109 / 0.3);
+
+  --focus-glow: rgb(232 165 74 / 0.08);
+  --selection: rgb(232 165 74 / 0.28);
+
+  /* Barely-there row tint — reads as a lift on ink and on paper. */
+  --row-hover: rgb(255 255 255 / 0.028);
+  --section-head: rgb(255 255 255 / 0.022);
+
+  --scrim: rgb(0 0 0 / 0.62);
+  --drawer-shadow: 0 0 60px rgb(0 0 0 / 0.55);
+  --panel-shadow: 0 24px 60px -20px rgb(0 0 0 / 0.5);
+  --hero-glow: rgb(232 165 74 / 0.06);
+
+  /* Prose + payload ink */
+  --md-body: #d7d7db;
+  --code-bg: #101013;
+  --code-fg: #c9c9d0;
+  --inline-code-fg: #d9d9de;
+  --payload-fg: #a5a5ad;
+
+  --scrollbar: #2b2b31;
+  --scrollbar-hover: #3d3d45;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: Arial, Helvetica, sans-serif;
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+/* ------------------------------------------------------------
+   LIGHT
+
+   Applied on an explicit choice, and — via the duplicate block
+   below — when the OS asks for light and nothing is stored. The
+   duplication is deliberate: a selector list cannot span a media
+   query, and a half-applied palette would be worse than none.
+   ------------------------------------------------------------ */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-panel: #f3f2f0;
+  --color-canvas: #fbfaf9;
+  --color-raised: #ffffff;
+  --color-overlay: #eceae7;
+
+  --color-line: #e7e4e0;
+  --color-line-strong: #d3cfc9;
+
+  --color-fg: #1b1a18;
+  --color-fg-muted: #57544f;
+  --color-fg-subtle: #7c7873;
+  --color-fg-faint: #8d8982;
+
+  --color-accent: #a5620c;
+  --color-accent-dim: #c98f3f;
+
+  --color-danger: #b3302a;
+
+  --color-solid: #1b1a18;
+  --color-solid-hover: #000000;
+  --color-on-solid: #fbfaf9;
+
+  --accent-wash: rgb(165 98 12 / 0.1);
+  --accent-wash-hover: rgb(165 98 12 / 0.15);
+  --accent-line: rgb(165 98 12 / 0.32);
+  --accent-line-hover: rgb(165 98 12 / 0.5);
+
+  --danger-wash: rgb(179 48 42 / 0.07);
+  --danger-wash-hover: rgb(179 48 42 / 0.12);
+  --danger-line: rgb(179 48 42 / 0.28);
+
+  --focus-glow: rgb(165 98 12 / 0.13);
+  --selection: rgb(165 98 12 / 0.2);
+
+  --row-hover: rgb(0 0 0 / 0.035);
+  --section-head: rgb(0 0 0 / 0.022);
+
+  --scrim: rgb(28 27 26 / 0.35);
+  --drawer-shadow: 0 0 60px rgb(28 27 26 / 0.16);
+  --panel-shadow: 0 24px 60px -20px rgb(28 27 26 / 0.2);
+  --hero-glow: rgb(165 98 12 / 0.09);
+
+  --md-body: #2f2d2a;
+  --code-bg: #f5f3f0;
+  --code-fg: #3b3936;
+  --inline-code-fg: #3b3936;
+  --payload-fg: #55524d;
+
+  --scrollbar: #d5d1cb;
+  --scrollbar-hover: #bab5ae;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* No stored choice → follow the OS. The inline script in
+   app/layout.tsx normally resolves this before first paint; this
+   block is what keeps the page correct without JavaScript. */
+@media (prefers-color-scheme: light) {
+  :root:where(:not([data-theme])) {
+    color-scheme: light;
+
+    --color-panel: #f3f2f0;
+    --color-canvas: #fbfaf9;
+    --color-raised: #ffffff;
+    --color-overlay: #eceae7;
+
+    --color-line: #e7e4e0;
+    --color-line-strong: #d3cfc9;
+
+    --color-fg: #1b1a18;
+    --color-fg-muted: #57544f;
+    --color-fg-subtle: #7c7873;
+    --color-fg-faint: #8d8982;
+
+    --color-accent: #a5620c;
+    --color-accent-dim: #c98f3f;
+
+    --color-danger: #b3302a;
+
+    --color-solid: #1b1a18;
+    --color-solid-hover: #000000;
+    --color-on-solid: #fbfaf9;
+
+    --accent-wash: rgb(165 98 12 / 0.1);
+    --accent-wash-hover: rgb(165 98 12 / 0.15);
+    --accent-line: rgb(165 98 12 / 0.32);
+    --accent-line-hover: rgb(165 98 12 / 0.5);
+
+    --danger-wash: rgb(179 48 42 / 0.07);
+    --danger-wash-hover: rgb(179 48 42 / 0.12);
+    --danger-line: rgb(179 48 42 / 0.28);
+
+    --focus-glow: rgb(165 98 12 / 0.13);
+    --selection: rgb(165 98 12 / 0.2);
+
+    --row-hover: rgb(0 0 0 / 0.035);
+    --section-head: rgb(0 0 0 / 0.022);
+
+    --scrim: rgb(28 27 26 / 0.35);
+    --drawer-shadow: 0 0 60px rgb(28 27 26 / 0.16);
+    --panel-shadow: 0 24px 60px -20px rgb(28 27 26 / 0.2);
+    --hero-glow: rgb(165 98 12 / 0.09);
+
+    --md-body: #2f2d2a;
+    --code-bg: #f5f3f0;
+    --code-fg: #3b3936;
+    --inline-code-fg: #3b3936;
+    --payload-fg: #55524d;
+
+    --scrollbar: #d5d1cb;
+    --scrollbar-hover: #bab5ae;
+  }
 }
+
+/* ============================================================
+   Base
+   ============================================================ */
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+}
+
 ::selection {
-  background: rgb(139 92 246 / 0.35);
-  color: #fff;
+  background: var(--selection);
 }
 
 button,
 a,
 select,
-textarea {
+textarea,
+summary {
   -webkit-tap-highlight-color: transparent;
 }
 
-button:focus-visible,
-a:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid rgb(167 139 250);
+:focus-visible {
+  outline: 2px solid var(--color-accent);
   outline-offset: 2px;
+  border-radius: 4px;
 }
 
+/* Scrollbars: present, but they never ask for attention. */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 11px;
+  height: 11px;
 }
 
 ::-webkit-scrollbar-track {
@@ -52,13 +313,304 @@ textarea:focus-visible {
 }
 
 ::-webkit-scrollbar-thumb {
-  border: 2px solid transparent;
+  border: 3px solid transparent;
   border-radius: 999px;
-  background: #3f3f46;
+  background: var(--scrollbar);
   background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #52525b;
+  background: var(--scrollbar-hover);
   background-clip: padding-box;
+}
+
+/* ------------------------------------------------------------
+   Theme-conditional display, for the toggle's two icons only.
+   `light-dark()` covers colour; this covers the one place where
+   the theme has to change which element is shown.
+   ------------------------------------------------------------ */
+.when-light {
+  display: none;
+}
+.when-dark {
+  display: block;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:where(:not([data-theme])) .when-light {
+    display: block;
+  }
+  :root:where(:not([data-theme])) .when-dark {
+    display: none;
+  }
+}
+
+:root[data-theme="light"] .when-light {
+  display: block;
+}
+:root[data-theme="light"] .when-dark {
+  display: none;
+}
+
+/* ============================================================
+   Motion — short, eased, and switched off on request
+   ============================================================ */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.82);
+  }
+}
+
+.rise {
+  animation: rise 0.34s var(--ease-swift) both;
+}
+
+/* Label of a tool that is still running: light travels across it. */
+.sweep {
+  background: linear-gradient(
+    100deg,
+    var(--color-fg-muted) 20%,
+    var(--color-fg) 42%,
+    var(--color-accent) 50%,
+    var(--color-fg) 58%,
+    var(--color-fg-muted) 80%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sweep 2.2s linear infinite;
+}
+
+.breathe {
+  animation: breathe 1.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .sweep {
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: var(--color-fg);
+  }
+}
+
+/* ============================================================
+   Markdown body
+   The assistant's prose. Sized 15/27 for comfortable reading,
+   with a vertical rhythm built on a single 0.9rem unit.
+   ============================================================ */
+
+.md {
+  font-size: var(--text-md);
+  line-height: 1.72;
+  color: var(--md-body);
+}
+
+.md > * + * {
+  margin-top: 0.9rem;
+}
+
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
+  color: var(--color-fg);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+
+.md > h1 + *,
+.md > h2 + *,
+.md > h3 + *,
+.md > h4 + * {
+  margin-top: 0.45rem;
+}
+
+.md > * + h1,
+.md > * + h2,
+.md > * + h3,
+.md > * + h4 {
+  margin-top: 1.6rem;
+}
+
+.md h1 {
+  font-size: 1.3rem;
+}
+.md h2 {
+  font-size: 1.125rem;
+}
+.md h3 {
+  font-size: 1rem;
+}
+.md h4 {
+  font-size: 0.9375rem;
+  color: var(--color-fg-muted);
+}
+
+.md strong {
+  color: var(--color-fg);
+  font-weight: 600;
+}
+
+.md em {
+  font-style: italic;
+}
+
+.md a {
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent-dim);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 0.15s ease;
+}
+
+.md a:hover {
+  text-decoration-color: var(--color-accent);
+}
+
+.md ul,
+.md ol {
+  padding-left: 1.2rem;
+}
+
+.md li + li {
+  margin-top: 0.3rem;
+}
+
+.md ul > li {
+  list-style: disc;
+}
+
+.md ul ul > li {
+  list-style: circle;
+}
+
+.md ol > li {
+  list-style: decimal;
+}
+
+.md li::marker {
+  color: var(--color-fg-faint);
+}
+
+.md li > ul,
+.md li > ol {
+  margin-top: 0.3rem;
+}
+
+.md blockquote {
+  border-left: 2px solid var(--color-accent-dim);
+  padding-left: 0.9rem;
+  color: var(--color-fg-muted);
+}
+
+.md hr {
+  border: 0;
+  border-top: 1px solid var(--color-line);
+  margin-block: 1.6rem;
+}
+
+.md code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background: var(--code-bg);
+  border: 1px solid var(--color-line);
+  border-radius: 5px;
+  padding: 0.1em 0.36em;
+  color: var(--inline-code-fg);
+}
+
+.md pre {
+  background: var(--code-bg);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  padding: 0.85rem 0.95rem;
+  overflow-x: auto;
+  font-size: var(--text-xs);
+  line-height: 1.65;
+}
+
+.md pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+  color: var(--code-fg);
+}
+
+.md table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  display: block;
+  overflow-x: auto;
+}
+
+.md th,
+.md td {
+  border-bottom: 1px solid var(--color-line);
+  padding: 0.5rem 0.7rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.md th {
+  color: var(--color-fg-muted);
+  font-weight: 500;
+  font-size: var(--text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.md img {
+  max-width: 100%;
+  border-radius: 10px;
+}
+
+/* Raw tool payloads — dense, monospaced, never wider than the pane. */
+.payload {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--payload-fg);
 }
