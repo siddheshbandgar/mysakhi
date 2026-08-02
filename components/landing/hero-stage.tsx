@@ -240,10 +240,6 @@ export function HeroStage() {
               <span className="font-display text-sm font-semibold text-fg">
                 MySakhi
               </span>
-              <span className="ml-auto flex items-center gap-2 text-sm text-fg-subtle">
-                <span className="h-2 w-2 rounded-full bg-accent" />
-                Live
-              </span>
             </div>
 
             {/* Sized to the tallest scene so the card never resizes mid-loop. */}

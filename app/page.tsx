@@ -100,33 +100,24 @@ export default function Home() {
             </Link>
           </header>
 
-          {/* Brand-first hero: name is the dominant signal, then one line,
-              one sentence, one CTA group, then the product stage. */}
           <div className="mx-auto max-w-3xl pb-12 pt-16 text-center sm:pt-24">
-            <p
-              className="rise font-display text-5xl font-semibold tracking-[-0.03em] text-fg sm:text-6xl"
-              style={{ animationDelay: "40ms" }}
-            >
-              MySakhi
-            </p>
-
             <h1
-              className="rise mt-5 font-display text-2xl font-medium tracking-[-0.02em] text-fg sm:text-3xl"
-              style={{ animationDelay: "100ms" }}
+              className="rise font-display text-4xl font-semibold tracking-[-0.03em] text-fg sm:text-6xl"
+              style={{ animationDelay: "40ms" }}
             >
               Get ahead. Just ask.
             </h1>
 
             <p
               className="rise mx-auto mt-5 max-w-lg text-lg leading-relaxed text-fg-muted"
-              style={{ animationDelay: "160ms" }}
+              style={{ animationDelay: "120ms" }}
             >
               A friend who lives inside your apps and actually does the thing.
             </p>
 
             <div
               className="rise mt-9 flex flex-wrap items-center justify-center gap-4"
-              style={{ animationDelay: "220ms" }}
+              style={{ animationDelay: "200ms" }}
             >
               <CallToAction href="/chat">Start a conversation</CallToAction>
               <a
@@ -141,7 +132,7 @@ export default function Home() {
 
         <div
           className="rise relative z-10 px-5 pb-20 sm:px-8 sm:pb-28"
-          style={{ animationDelay: "280ms" }}
+          style={{ animationDelay: "260ms" }}
         >
           <HeroStage />
         </div>

@@ -203,8 +203,12 @@ function ChatApp() {
   const [input, setInput] = useState('');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [connectionsOpen, setConnectionsOpen] = useState(false);
+  // Keyboard tip: always on a fresh chat; otherwise only sometimes when
+  // switching threads — never as permanent chrome under the composer.
+  const [showSendHint, setShowSendHint] = useState(true);
   const titledRef = useRef<Set<string>>(new Set());
   const bottomRef = useRef<HTMLDivElement>(null);
+  const hintChatIdRef = useRef<string | null>(null);
 
   const authHeaders = useCallback(async (): Promise<Record<string, string>> => {
     const token = await getToken();
@@ -242,6 +246,13 @@ function ChatApp() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  // Decide the send-hint once per chat thread (not on every render).
+  useEffect(() => {
+    if (hintChatIdRef.current === chatId) return;
+    hintChatIdRef.current = chatId;
+    setShowSendHint(messages.length === 0 || Math.random() < 0.28);
+  }, [chatId, messages.length]);
+
   // Auto-title after the first completed exchange.
   useEffect(() => {
     if (status !== 'ready' || messages.length < 2) return;
@@ -270,6 +281,7 @@ function ChatApp() {
     setChatId(generateId());
     setInitialMessages([]);
     setMessages([]);
+    setShowSendHint(true);
     setMobileSidebarOpen(false);
   };
 
@@ -302,6 +314,7 @@ function ChatApp() {
     if (!trimmed || status === 'streaming' || status === 'submitted') return;
     sendMessage({ text: trimmed }, { body: { model, chatId } });
     setInput('');
+    setShowSendHint(false);
     // A brand-new chat shows up in the sidebar once saved server-side.
     setTimeout(refreshChats, 2000);
   };
@@ -475,11 +488,15 @@ function ChatApp() {
                 className="block max-h-48 min-h-[52px] w-full resize-none bg-transparent px-5 pb-1.5 pt-4 text-lg leading-7 text-fg outline-none placeholder:text-fg-faint"
               />
               <div className="flex items-center justify-between gap-3 px-3.5 pb-3">
-                <p className="hidden select-none pl-1.5 text-sm text-fg-subtle sm:block">
-                  <kbd className="font-sans">Enter</kbd> to send ·{' '}
-                  <kbd className="font-sans">Shift</kbd> +{' '}
-                  <kbd className="font-sans">Enter</kbd> for a new line
-                </p>
+                {showSendHint ? (
+                  <p className="rise hidden min-w-0 select-none pl-1.5 text-sm text-fg-subtle sm:block">
+                    <kbd className="font-sans">Enter</kbd> to send ·{' '}
+                    <kbd className="font-sans">Shift</kbd> +{' '}
+                    <kbd className="font-sans">Enter</kbd> for a new line
+                  </p>
+                ) : (
+                  <span className="hidden sm:block" />
+                )}
                 <span className="sm:hidden" />
                 {busy ? (
                   <button
