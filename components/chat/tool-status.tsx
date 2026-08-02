@@ -23,11 +23,11 @@ type ToolPartLike = {
 function AppLogo({ slug, name }: { slug: string; name: string }) {
   const url = logoUrl(slug);
   const [failed, setFailed] = useState(false);
-  const ring = 'h-[15px] w-[15px] shrink-0 rounded-[4px] ring-1 ring-line';
+  const ring = 'h-4 w-4 shrink-0 rounded-[5px] ring-1 ring-line';
   if (!url || failed) {
     return (
       <span
-        className={`${ring} flex items-center justify-center bg-overlay text-[8px] font-semibold uppercase text-fg-muted`}
+        className={`${ring} flex items-center justify-center bg-overlay text-[10px] font-semibold uppercase text-fg-muted`}
       >
         {name.charAt(0)}
       </span>
@@ -98,7 +98,7 @@ export function ToolStatus({ part }: { part: ToolPartLike }) {
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
         aria-label={`${label} — show raw tool call`}
-        className={`flex max-w-full items-center gap-2 rounded-lg border py-1.5 pl-2 pr-2.5 text-xs transition-colors duration-200 ${tone}`}
+        className={`flex max-w-full items-center gap-2.5 rounded-xl border py-2 pl-2.5 pr-3 text-sm transition-colors duration-200 ${tone}`}
       >
         <span className="flex shrink-0 -space-x-1">
           {apps.map(slug => (
@@ -197,15 +197,15 @@ function Section({
 }) {
   return (
     <div className="border-b border-line last:border-b-0">
-      <div className="flex items-baseline gap-2 border-b border-line bg-[var(--section-head)] px-3 py-1.5">
-        <span className="truncate font-mono text-2xs text-fg-subtle">
+      <div className="flex items-baseline gap-2 border-b border-line bg-[var(--section-head)] px-3.5 py-2">
+        <span className="truncate font-mono text-xs text-fg-subtle">
           {title}
         </span>
-        <span className="ml-auto shrink-0 text-2xs uppercase tracking-[0.14em] text-fg-faint">
+        <span className="ml-auto shrink-0 text-xs text-fg-faint">
           {kicker}
         </span>
       </div>
-      <pre className="payload px-3 py-2.5">{children}</pre>
+      <pre className="payload px-3.5 py-3">{children}</pre>
     </div>
   );
 }

@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
-import { Fraunces } from "next/font/google";
+import { Bricolage_Grotesque, Source_Sans_3 } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
 import "./globals.css";
 
-// The speaking voice. Fraunces is an old-style serif with a soft, slightly
-// wonky character — warm and hand-made rather than cold and editorial. It is
-// used only for things MySakhi "says"; all chrome stays in the neutral sans.
-// Self-hosted at build time by next/font, so no runtime CDN.
-const fraunces = Fraunces({
+// Brand / display voice — distinctive grotesk, not a default system stack.
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
   display: "swap",
-  axes: ["SOFT", "WONK", "opsz"],
-  variable: "--font-fraunces",
+  variable: "--font-bricolage",
+});
+
+// UI + transcript body — designed for long reading at comfortable sizes.
+const sourceSans = Source_Sans_3({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-source-sans",
 });
 
 export const metadata: Metadata = {
@@ -33,7 +36,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${fraunces.variable} h-full antialiased`}
+      className={`${bricolage.variable} ${sourceSans.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
@@ -42,7 +45,7 @@ export default function RootLayout({
             framework bundle, which is a frame too late and flashes. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
       </head>
-      <body className="min-h-full flex flex-col bg-canvas">
+      <body className="min-h-full flex flex-col bg-canvas font-sans">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>

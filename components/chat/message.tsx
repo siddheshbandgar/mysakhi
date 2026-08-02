@@ -30,11 +30,13 @@ function ConnectCard({ url }: { url: string }) {
       href={url}
       target="_blank"
       rel="noreferrer"
-      className="group flex w-fit items-center gap-2.5 rounded-lg border border-[var(--accent-line)] bg-[var(--accent-wash)] py-2 pl-3 pr-2.5 text-sm font-medium text-accent transition-colors hover:border-[var(--accent-line-hover)] hover:bg-[var(--accent-wash-hover)]"
+      className="group flex w-fit items-center gap-3 rounded-xl border border-[var(--accent-line)] bg-[var(--accent-wash)] py-2.5 pl-4 pr-3 text-base font-medium text-accent transition-colors hover:border-[var(--accent-line-hover)] hover:bg-[var(--accent-wash-hover)]"
     >
       <span>Connect app</span>
-      <span className="text-fg-subtle">authorize in a new tab</span>
-      <svg viewBox="0 0 12 12" aria-hidden="true" className="h-3 w-3">
+      <span className="text-sm font-normal text-fg-subtle">
+        authorize in a new tab
+      </span>
+      <svg viewBox="0 0 12 12" aria-hidden="true" className="h-3.5 w-3.5">
         <path
           d="M4.2 2.4h5.4v5.4M9.6 2.4 2.4 9.6"
           fill="none"
@@ -57,8 +59,8 @@ export function Message({ message }: { message: UIMessage }) {
       .map(p => (p as { text: string }).text)
       .join('');
     return (
-      <div className="rise flex justify-end pl-8">
-        <div className="max-w-[85%] rounded-2xl rounded-br-md border border-line bg-raised px-3.5 py-2.5 text-md leading-relaxed text-fg sm:max-w-[78%]">
+      <div className="rise flex justify-end pl-10">
+        <div className="max-w-[85%] rounded-2xl rounded-br-md border border-line bg-raised px-4 py-3 text-md leading-relaxed text-fg sm:max-w-[78%]">
           <p className="whitespace-pre-wrap">{text}</p>
         </div>
       </div>
@@ -66,14 +68,14 @@ export function Message({ message }: { message: UIMessage }) {
   }
 
   return (
-    <div className="rise flex items-start gap-3.5">
+    <div className="rise flex items-start gap-4">
       <span
         aria-hidden="true"
-        className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-line bg-raised text-fg-subtle"
+        className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line bg-raised text-fg-subtle"
       >
-        <Mark className="h-[15px] w-[15px]" mono />
+        <Mark className="h-4 w-4" mono />
       </span>
-      <div className="min-w-0 flex-1 space-y-3">
+      <div className="min-w-0 flex-1 space-y-3.5">
         {message.parts.map((part, i) => {
           if (part.type === 'text') {
             return (
@@ -86,11 +88,11 @@ export function Message({ message }: { message: UIMessage }) {
           }
           if (part.type === 'reasoning') {
             return (
-              <div key={i} className="border-l border-line-strong pl-3">
-                <p className="mb-1 text-2xs font-medium uppercase tracking-[0.14em] text-fg-faint">
+              <div key={i} className="border-l-[3px] border-line-strong pl-4">
+                <p className="mb-1.5 text-sm font-medium text-fg-subtle">
                   Reasoning
                 </p>
-                <p className="text-sm leading-6 text-fg-subtle">{part.text}</p>
+                <p className="text-base leading-7 text-fg-muted">{part.text}</p>
               </div>
             );
           }
@@ -113,7 +115,7 @@ export function Message({ message }: { message: UIMessage }) {
                 ? extractConnectUrls(toolPart.output)
                 : [];
             return (
-              <div key={i} className="space-y-2">
+              <div key={i} className="space-y-2.5">
                 <ToolStatus part={{ ...toolPart, toolName }} />
                 {connectUrls.map(url => (
                   <ConnectCard key={url} url={url} />

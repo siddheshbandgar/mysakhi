@@ -25,7 +25,7 @@ export function AppLogo({
 
   if (!url) {
     return (
-      <span className={`${shell} text-[11px] font-semibold text-[#4a4a52]`}>
+      <span className={`${shell} text-xs font-semibold text-[#3d463f]`}>
         {name.charAt(0)}
       </span>
     );
@@ -73,7 +73,7 @@ export function Arrow({ className = "h-3 w-3" }: { className?: string }) {
   );
 }
 
-/** Ink-on-paper primary action. Used twice on the page, nowhere else. */
+/** High-contrast primary action. Used on the landing page CTAs. */
 export function CallToAction({
   href,
   children,
@@ -86,11 +86,11 @@ export function CallToAction({
   return (
     <Link
       href={href}
-      className={`group inline-flex items-center gap-2 rounded-lg bg-solid px-5 py-3 text-sm font-semibold text-on-solid transition-colors hover:bg-solid-hover ${className}`}
+      className={`group inline-flex items-center gap-2.5 rounded-xl bg-solid px-6 py-3.5 text-base font-semibold text-on-solid transition-colors hover:bg-solid-hover ${className}`}
     >
       {children}
       <span className="transition-transform duration-200 ease-swift group-hover:translate-x-0.5">
-        <Arrow />
+        <Arrow className="h-3.5 w-3.5" />
       </span>
     </Link>
   );

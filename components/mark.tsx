@@ -1,16 +1,10 @@
 /**
- * The MySakhi mark: a sprout. Getting ahead drawn as growth rather than
- * as a rocket, which also keeps it in the same warm register as Fraunces
- * and the amber accent.
+ * The MySakhi mark: a sprout. Growth, not a rocket — matches the forest
+ * accent and the calmer product voice.
  *
  * The leading leaf carries the accent and the trailing one takes the text
- * colour, so the mark inverts cleanly between the two themes. Both leaves
- * are filled rather than outlined: an outline turns to mush at the 16px a
- * browser tab renders it at.
- *
- * One definition, used by the landing page, the sidebar, the composer and
- * the assistant avatar. `mono` is for the avatar, where the mark sits
- * inside a chip that owns the colour.
+ * colour, so the mark inverts cleanly between themes. Both leaves are filled
+ * rather than outlined so they stay legible at favicon sizes.
  */
 export function Mark({
   className = "h-5 w-5",

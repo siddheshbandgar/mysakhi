@@ -18,7 +18,7 @@ export function ModelPicker({
         onChange={e => onChange(e.target.value)}
         aria-label="Choose model"
         title={active?.description}
-        className="cursor-pointer appearance-none rounded-lg border border-transparent bg-transparent py-1.5 pl-2.5 pr-7 text-xs font-medium text-fg-muted transition-colors hover:border-line hover:bg-raised hover:text-fg"
+        className="cursor-pointer appearance-none rounded-xl border border-transparent bg-transparent py-2 pl-3 pr-8 text-sm font-medium text-fg-muted transition-colors hover:border-line hover:bg-raised hover:text-fg"
       >
         {CHAT_MODELS.map(m => (
           <option key={m.id} value={m.id}>

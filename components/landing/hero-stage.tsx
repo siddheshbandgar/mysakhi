@@ -232,24 +232,24 @@ export function HeroStage() {
       </div>
 
       {/* The card itself */}
-      <div className="relative z-10 mx-auto max-w-[34rem] px-1">
+      <div className="relative z-10 mx-auto max-w-[36rem] px-1">
         <div className="levitate">
-          <div className="overflow-hidden rounded-2xl border border-line bg-panel/85 shadow-[var(--panel-shadow)] backdrop-blur-xl">
-            <div className="flex h-11 items-center gap-2.5 border-b border-line px-4">
-              <Mark className="h-4 w-4" />
-              <span className="text-xs font-medium text-fg-muted">MySakhi</span>
-              <span className="ml-auto flex items-center gap-1.5 text-2xs text-fg-faint">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                live
+          <div className="overflow-hidden rounded-2xl border border-line bg-raised/90 shadow-[var(--panel-shadow)] backdrop-blur-xl">
+            <div className="flex h-12 items-center gap-2.5 border-b border-line px-5">
+              <Mark className="h-5 w-5" />
+              <span className="font-display text-sm font-semibold text-fg">
+                MySakhi
+              </span>
+              <span className="ml-auto flex items-center gap-2 text-sm text-fg-subtle">
+                <span className="h-2 w-2 rounded-full bg-accent" />
+                Live
               </span>
             </div>
 
-            {/* Sized to the tallest scene so the card never resizes mid-loop,
-                but no taller: the gap is dead space during the typing beat. */}
-            <div className="flex min-h-[14rem] flex-col gap-4 p-4 text-left sm:p-5">
-              {/* what you say */}
+            {/* Sized to the tallest scene so the card never resizes mid-loop. */}
+            <div className="flex min-h-[15.5rem] flex-col gap-5 p-5 text-left sm:p-6">
               <div className="flex justify-end">
-                <p className="max-w-[92%] rounded-2xl rounded-br-md border border-line bg-raised px-3.5 py-2.5 text-md leading-relaxed text-fg">
+                <p className="max-w-[92%] rounded-2xl rounded-br-md border border-line bg-canvas px-4 py-3 text-md leading-relaxed text-fg">
                   {scene.prompt.slice(0, frame.chars)}
                   {typing && (
                     <span className="caret ml-px inline-block h-[1.05em] w-[2px] translate-y-[2px] bg-accent" />
@@ -257,38 +257,36 @@ export function HeroStage() {
                 </p>
               </div>
 
-              {/* what it touches */}
-              <div className="flex min-h-[1.9rem] flex-wrap gap-2">
+              <div className="flex min-h-[2.1rem] flex-wrap gap-2">
                 {scene.apps.slice(0, frame.shown).map((app, i) => {
                   const finished = i < frame.done;
                   return (
                     <span
                       key={`${scene.prompt}-${app.slug}-${i}`}
-                      className="pop flex items-center gap-2 rounded-lg border border-line bg-raised py-1 pl-1.5 pr-2.5 text-xs text-fg-muted"
+                      className="pop flex items-center gap-2 rounded-xl border border-line bg-canvas py-1.5 pl-1.5 pr-3 text-sm text-fg-muted"
                     >
                       <AppLogo
                         slug={app.slug}
                         name={app.name}
-                        className="h-[18px] w-[18px]"
+                        className="h-5 w-5"
                         pad="p-[2px]"
                       />
                       {finished ? `Used ${app.name}` : `Using ${app.name}`}
                       {finished ? (
-                        <Check className="h-3 w-3 text-accent" />
+                        <Check className="h-3.5 w-3.5 text-accent" />
                       ) : (
-                        <span className="breathe h-1.5 w-1.5 rounded-full bg-accent" />
+                        <span className="breathe h-2 w-2 rounded-full bg-accent" />
                       )}
                     </span>
                   );
                 })}
               </div>
 
-              {/* what came back */}
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-3.5">
                 {frame.result && (
                   <>
-                    <span className="pop mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-line bg-raised text-fg-subtle">
-                      <Mark className="h-[15px] w-[15px]" />
+                    <span className="pop mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line bg-canvas text-fg-subtle">
+                      <Mark className="h-4 w-4" />
                     </span>
                     <p className="pop min-w-0 text-md leading-relaxed text-[var(--md-body)]">
                       {scene.result}
@@ -297,7 +295,7 @@ export function HeroStage() {
                 )}
               </div>
 
-              <p className="mt-auto border-t border-line pt-3 text-2xs text-fg-faint">
+              <p className="mt-auto border-t border-line pt-3.5 text-sm text-fg-subtle">
                 {frame.result
                   ? `${scene.apps.length} apps · ${scene.seconds} seconds · one sentence from you`
                   : " "}

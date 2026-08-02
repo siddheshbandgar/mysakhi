@@ -134,19 +134,19 @@ export function ConnectionsPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="connections-title"
-        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-[360px] flex-col border-l border-line bg-panel shadow-[var(--drawer-shadow)] transition-[transform,visibility] duration-300 ease-swift ${
+        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-[380px] flex-col border-l border-line bg-panel shadow-[var(--drawer-shadow)] transition-[transform,visibility] duration-300 ease-swift ${
           open ? 'visible translate-x-0' : 'invisible translate-x-full'
         }`}
       >
-        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line px-4">
+        <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line px-4">
           <div className="min-w-0">
             <h2
               id="connections-title"
-              className="text-sm font-semibold tracking-tight text-fg"
+              className="font-display text-base font-semibold tracking-tight text-fg"
             >
               Connections
             </h2>
-            <p className="truncate text-2xs text-fg-faint">
+            <p className="truncate text-sm text-fg-subtle">
               Apps Sakhi can use on your behalf
             </p>
           </div>
@@ -154,7 +154,7 @@ export function ConnectionsPanel({
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-raised hover:text-fg"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-fg-muted transition-colors hover:bg-raised hover:text-fg"
           >
             <svg viewBox="0 0 14 14" aria-hidden="true" className="h-3.5 w-3.5">
               <path
@@ -170,36 +170,36 @@ export function ConnectionsPanel({
 
         <div className="flex-1 overflow-y-auto px-3 py-3">
           {error && (
-            <p className="mb-3 rounded-lg border border-[var(--danger-line)] bg-[var(--danger-wash)] px-3 py-2 text-xs text-danger">
+            <p className="mb-3 rounded-xl border border-[var(--danger-line)] bg-[var(--danger-wash)] px-3.5 py-2.5 text-sm text-danger">
               {error}
             </p>
           )}
 
           {loading && connections.length === 0 ? (
-            <p className="px-2 py-6 text-xs text-fg-faint">Loading apps…</p>
+            <p className="px-2 py-6 text-base text-fg-subtle">Loading apps…</p>
           ) : (
-            <ul className="space-y-px">
+            <ul className="space-y-0.5">
               {connections.map(connection => {
                 const connected = connection.status === 'connected';
                 const busy = busySlug === connection.slug;
                 return (
                   <li
                     key={connection.slug}
-                    className="flex items-center gap-2.5 rounded-lg px-2 py-2 hover:bg-raised"
+                    className="flex items-center gap-3 rounded-xl px-2.5 py-2.5 hover:bg-raised"
                   >
                     <AppLogo
                       slug={connection.slug}
                       name={connection.name}
-                      className="h-8 w-8"
-                      pad="p-1"
+                      className="h-9 w-9"
+                      pad="p-1.5"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-fg">
+                      <p className="truncate text-base font-medium text-fg">
                         {connection.name}
                       </p>
                       <p
-                        className={`text-2xs ${
-                          connected ? 'text-accent' : 'text-fg-faint'
+                        className={`text-sm ${
+                          connected ? 'text-accent' : 'text-fg-subtle'
                         }`}
                       >
                         {connected ? 'Connected' : 'Not connected'}
@@ -210,7 +210,7 @@ export function ConnectionsPanel({
                         type="button"
                         disabled={busy}
                         onClick={() => disconnect(connection)}
-                        className="shrink-0 rounded-md px-2 py-1 text-2xs font-medium text-danger transition-colors hover:bg-[var(--danger-wash)] disabled:opacity-50"
+                        className="shrink-0 rounded-lg px-2.5 py-1.5 text-sm font-medium text-danger transition-colors hover:bg-[var(--danger-wash)] disabled:opacity-50"
                       >
                         {busy ? '…' : 'Disconnect'}
                       </button>
@@ -219,7 +219,7 @@ export function ConnectionsPanel({
                         type="button"
                         disabled={busy}
                         onClick={() => connect(connection.slug)}
-                        className="shrink-0 rounded-md border border-[var(--accent-line)] bg-[var(--accent-wash)] px-2 py-1 text-2xs font-medium text-accent transition-colors hover:border-[var(--accent-line-hover)] hover:bg-[var(--accent-wash-hover)] disabled:opacity-50"
+                        className="shrink-0 rounded-lg border border-[var(--accent-line)] bg-[var(--accent-wash)] px-2.5 py-1.5 text-sm font-medium text-accent transition-colors hover:border-[var(--accent-line-hover)] hover:bg-[var(--accent-wash-hover)] disabled:opacity-50"
                       >
                         {busy ? '…' : 'Connect'}
                       </button>
