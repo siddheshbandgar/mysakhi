@@ -46,5 +46,28 @@ export async function GET() {
     out.firebaseAdminImport = `FAILED: ${e instanceof Error ? e.message : String(e)}`;
   }
 
+  // Walk the exact import chain the failing routes use, one link at a time.
+  const step = async (name: string, fn: () => Promise<unknown>) => {
+    try {
+      await fn();
+      out[name] = 'ok';
+    } catch (e) {
+      out[name] = `FAILED: ${e instanceof Error ? e.message : String(e)}`;
+    }
+  };
+
+  await step('import_server_only', () => import('server-only'));
+  await step('import_admin_firestore', () => import('firebase-admin/firestore'));
+  await step('import_lib_firebase_admin', () => import('@/lib/firebase-admin'));
+  await step('import_lib_chat_store', () => import('@/lib/chat-store'));
+  await step('call_verifyRequestUser', async () => {
+    const m = await import('@/lib/firebase-admin');
+    return m.verifyRequestUser(new Request('https://x/'));
+  });
+  await step('call_listChats', async () => {
+    const m = await import('@/lib/chat-store');
+    return m.listChats('diag-nonexistent-user');
+  });
+
   return Response.json(out);
 }
