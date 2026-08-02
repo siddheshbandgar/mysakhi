@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AppLogo, Check, Mark } from "./parts";
 
 type App = { slug: string; name: string };
@@ -188,43 +188,64 @@ export function HeroStage() {
   const typing = frame.chars < scene.prompt.length;
   const active = new Set(scene.apps.map((a) => a.slug));
 
+  // Flash the card when an errand resolves — a quiet “done” beat.
+  const [doneFlash, setDoneFlash] = useState(false);
+  const prevResult = useRef(frame.result);
+  useEffect(() => {
+    if (frame.result && !prevResult.current) {
+      setDoneFlash(true);
+      const id = window.setTimeout(() => setDoneFlash(false), 900);
+      prevResult.current = frame.result;
+      return () => window.clearTimeout(id);
+    }
+    prevResult.current = frame.result;
+  }, [frame.result]);
+
   return (
     <div className="relative mx-auto max-w-[1080px]">
       {/* The field. Decorative — the same apps are named in text further
           down the page, so nothing here is load-bearing for a screen
           reader. Hidden below lg, where there are no side gutters to
           hang it in. */}
-      <div className="pointer-events-none absolute inset-0 hidden lg:block" aria-hidden="true">
-        {FLOATING.map(({ slug, name, x, y, dur, delay, dx, dy }) => {
+      <div
+        className="pointer-events-none absolute inset-0 hidden lg:block"
+        aria-hidden="true"
+      >
+        {FLOATING.map(({ slug, name, x, y, dur, delay, dx, dy }, i) => {
           const lit = active.has(slug) && frame.shown > 0;
           return (
             <span
               key={slug}
-              className="drift absolute"
+              className="logo-arrive absolute"
               style={
                 {
                   left: x,
                   top: y,
-                  "--dur": dur,
-                  "--delay": delay,
-                  "--dx": dx,
-                  "--dy": dy,
+                  "--arrive": `${0.55 + i * 0.07}s`,
                 } as React.CSSProperties
               }
             >
               <span
-                className={`block rounded-[13px] p-[3px] transition-all duration-500 ease-swift ${
-                  lit
-                    ? "bg-[var(--accent-wash)] opacity-100 ring-1 ring-[var(--accent-line)]"
-                    : "opacity-55 ring-1 ring-transparent"
-                }`}
+                className="drift block"
+                style={
+                  {
+                    "--dur": dur,
+                    "--delay": delay,
+                    "--dx": dx,
+                    "--dy": dy,
+                  } as React.CSSProperties
+                }
               >
-                <AppLogo
-                  slug={slug}
-                  name={name}
-                  className="h-11 w-11"
-                  pad="p-2"
-                />
+                <span
+                  className={`logo-shell ${lit ? "is-lit" : "is-idle"}`}
+                >
+                  <AppLogo
+                    slug={slug}
+                    name={name}
+                    className="h-11 w-11"
+                    pad="p-2"
+                  />
+                </span>
               </span>
             </span>
           );
@@ -234,7 +255,11 @@ export function HeroStage() {
       {/* The card itself */}
       <div className="relative z-10 mx-auto max-w-[36rem] px-1">
         <div className="levitate">
-          <div className="overflow-hidden rounded-2xl border border-line bg-raised/90 shadow-[var(--panel-shadow)] backdrop-blur-xl">
+          <div
+            className={`overflow-hidden rounded-2xl border border-line bg-raised/90 shadow-[var(--panel-shadow)] backdrop-blur-xl ${
+              doneFlash ? "stage-done" : ""
+            }`}
+          >
             <div className="flex h-12 items-center gap-2.5 border-b border-line px-5">
               <Mark className="h-5 w-5" />
               <span className="font-display text-sm font-semibold text-fg">

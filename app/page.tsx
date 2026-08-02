@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AppMarquee } from "@/components/landing/app-marquee";
 import { ClickCompare } from "@/components/landing/click-compare";
+import { HeroIntro } from "@/components/landing/hero-intro";
 import { HeroStage } from "@/components/landing/hero-stage";
 import { Arrow, CallToAction, Mark } from "@/components/landing/parts";
 
@@ -76,10 +77,15 @@ export default function Home() {
       {/* ---------------------------------------------------------- hero */}
       <section className="relative isolate overflow-hidden">
         <div className="atmosphere" aria-hidden="true" />
+        <div className="hero-mist" aria-hidden="true">
+          <span className="hero-orb hero-orb-a" />
+          <span className="hero-orb hero-orb-b" />
+          <span className="hero-orb hero-orb-c" />
+        </div>
         <div className="horizon bottom-0" aria-hidden="true" />
 
         <div className="relative z-10 mx-auto max-w-[1120px] px-5 sm:px-8">
-          <header className="flex h-[4.25rem] items-center justify-between">
+          <header className="hero-fade flex h-[4.25rem] items-center justify-between">
             <Link
               href="/"
               className="flex items-center gap-2.5 text-fg transition-opacity hover:opacity-80"
@@ -100,40 +106,10 @@ export default function Home() {
             </Link>
           </header>
 
-          <div className="mx-auto max-w-3xl pb-12 pt-16 text-center sm:pt-24">
-            <h1
-              className="rise font-display text-4xl font-semibold tracking-[-0.03em] text-fg sm:text-6xl"
-              style={{ animationDelay: "40ms" }}
-            >
-              Get ahead. Just ask.
-            </h1>
-
-            <p
-              className="rise mx-auto mt-5 max-w-lg text-lg leading-relaxed text-fg-muted"
-              style={{ animationDelay: "120ms" }}
-            >
-              A friend who lives inside your apps and actually does the thing.
-            </p>
-
-            <div
-              className="rise mt-9 flex flex-wrap items-center justify-center gap-4"
-              style={{ animationDelay: "200ms" }}
-            >
-              <CallToAction href="/chat">Start a conversation</CallToAction>
-              <a
-                href="#clicks"
-                className="text-base font-medium text-fg-muted underline decoration-line-strong underline-offset-4 transition-colors hover:text-fg hover:decoration-fg-subtle"
-              >
-                Count the clicks
-              </a>
-            </div>
-          </div>
+          <HeroIntro />
         </div>
 
-        <div
-          className="rise relative z-10 px-5 pb-20 sm:px-8 sm:pb-28"
-          style={{ animationDelay: "260ms" }}
-        >
+        <div className="stage-land relative z-10 px-5 pb-20 sm:px-8 sm:pb-28">
           <HeroStage />
         </div>
       </section>
