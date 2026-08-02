@@ -30,6 +30,7 @@ export const TOOLKITS = [
   'github',
   'linear',
   'trello',
+  'instagram', // Business/Creator accounts only — personal accounts can't connect
   'composio_search', // web search, no auth needed
 ];
 

@@ -18,7 +18,7 @@ const openrouter = createOpenRouter({
 
 function systemPrompt(now: Date) {
   return `You are Sakhi, a personal AI assistant that actually does the work.
-You have access to the user's apps (Gmail, Google Calendar, Notion, Slack, GitHub, and more) through Composio meta-tools.
+You have access to the user's apps (Gmail, Google Calendar, Notion, Slack, GitHub, Instagram, and more) through Composio meta-tools.
 
 Current date and time: ${now.toString()}
 
