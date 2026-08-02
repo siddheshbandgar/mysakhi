@@ -4,8 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, generateId, type UIMessage } from 'ai';
 import { useAuth } from '@/components/auth-provider';
+import { Mark } from '@/components/mark';
 import { Message } from '@/components/chat/message';
 import { ModelPicker } from '@/components/chat/model-picker';
+import { ConnectionsPanel } from '@/components/chat/connections-panel';
 import { Sidebar } from '@/components/chat/sidebar';
 import { signInWithGoogle, signOut } from '@/lib/firebase';
 import { DEFAULT_MODEL_ID } from '@/lib/models';
@@ -27,14 +29,14 @@ const SUGGESTIONS = [
     text: 'What does my day look like? Move anything that clashes',
   },
   {
-    app: 'notion',
-    hint: 'Notion',
-    text: 'Turn my latest notes into next steps in Notion',
+    app: 'linkedin',
+    hint: 'LinkedIn',
+    text: 'Draft a LinkedIn post about what I shipped this week',
   },
   {
-    app: 'composio_search',
-    hint: 'Web search',
-    text: 'Catch me up on the AI news from this week',
+    app: 'google_search_console',
+    hint: 'Search Console',
+    text: 'Which pages lost clicks in Search Console this month?',
   },
 ];
 
@@ -117,34 +119,6 @@ function AppMark({ slug, name }: { slug: string; name: string }) {
   );
 }
 
-/** Two circles, overlapping. The company you keep. */
-function Mark({ className = 'h-7 w-7' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className={className}>
-      <path
-        d="M10 6.312A4.4 4.4 0 0 1 10 13.688 4.4 4.4 0 0 1 10 6.312Z"
-        fill="var(--color-accent)"
-      />
-      <circle
-        cx="7.6"
-        cy="10"
-        r="4.4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.2"
-      />
-      <circle
-        cx="12.4"
-        cy="10"
-        r="4.4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.2"
-      />
-    </svg>
-  );
-}
-
 export default function ChatPage() {
   const { user, localMode } = useAuth();
 
@@ -176,7 +150,7 @@ export default function ChatPage() {
             Continue with Google
           </button>
           <p className="mt-4 text-xs leading-5 text-fg-faint">
-            You stay in control — every action is shown to you as it happens.
+            You stay in control. Every action is shown to you as it happens.
           </p>
         </div>
       </Shell>
@@ -228,6 +202,7 @@ function ChatApp() {
   const [model, setModel] = useState(DEFAULT_MODEL_ID);
   const [input, setInput] = useState('');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [connectionsOpen, setConnectionsOpen] = useState(false);
   const titledRef = useRef<Set<string>>(new Set());
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -347,8 +322,18 @@ function ChatApp() {
           localMode ? 'Local mode (no auth)' : user?.email ?? 'Signed in'
         }
         onSignOut={localMode ? undefined : () => signOut()}
+        onOpenConnections={() => {
+          setMobileSidebarOpen(false);
+          setConnectionsOpen(true);
+        }}
         mobileOpen={mobileSidebarOpen}
         onClose={() => setMobileSidebarOpen(false)}
+      />
+
+      <ConnectionsPanel
+        open={connectionsOpen}
+        onClose={() => setConnectionsOpen(false)}
+        authHeaders={authHeaders}
       />
 
       {/* The light gathers where you speak: the bloom is anchored to the
@@ -392,7 +377,7 @@ function ChatApp() {
                 </h2>
                 <p className="mx-auto mt-4 max-w-md text-md leading-relaxed text-fg-muted">
                   Ask the way you&apos;d ask a friend. I&apos;ll go and do it
-                  across your apps — and show you every step on the way.
+                  across your apps, and show you every step on the way.
                 </p>
 
                 <ul className="mx-auto mt-9 max-w-xl space-y-2 text-left">

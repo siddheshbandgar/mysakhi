@@ -1,34 +1,7 @@
 'use client';
 
+import { Mark } from '@/components/mark';
 import type { ChatMeta } from '@/lib/types';
-
-/** Two circles, overlapping. The company you keep. */
-function Mark() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className="h-5 w-5 text-fg">
-      <path
-        d="M10 6.312A4.4 4.4 0 0 1 10 13.688 4.4 4.4 0 0 1 10 6.312Z"
-        fill="var(--color-accent)"
-      />
-      <circle
-        cx="7.6"
-        cy="10"
-        r="4.4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <circle
-        cx="12.4"
-        cy="10"
-        r="4.4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-    </svg>
-  );
-}
 
 export function Sidebar({
   chats,
@@ -38,6 +11,7 @@ export function Sidebar({
   onDelete,
   userLabel,
   onSignOut,
+  onOpenConnections,
   mobileOpen = false,
   onClose,
 }: {
@@ -48,6 +22,7 @@ export function Sidebar({
   onDelete: (id: string) => void;
   userLabel: string;
   onSignOut?: () => void;
+  onOpenConnections?: () => void;
   mobileOpen?: boolean;
   onClose?: () => void;
 }) {
@@ -66,7 +41,7 @@ export function Sidebar({
         }`}
       >
         <div className="flex h-14 shrink-0 items-center gap-2.5 px-4">
-          <Mark />
+          <Mark className="h-5 w-5 text-fg" />
           <span className="text-sm font-semibold tracking-tight text-fg">
             MySakhi
           </span>
@@ -166,6 +141,29 @@ export function Sidebar({
         </nav>
 
         <div className="shrink-0 border-t border-line p-3">
+          {onOpenConnections && (
+            <button
+              type="button"
+              onClick={onOpenConnections}
+              className="mb-2 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-sm text-fg-subtle transition-colors hover:bg-raised hover:text-fg"
+            >
+              <svg
+                viewBox="0 0 14 14"
+                aria-hidden="true"
+                className="h-3.5 w-3.5 shrink-0"
+              >
+                <path
+                  d="M5.2 8.8 8.8 5.2M6.1 4.1l.7-1.1a2.2 2.2 0 0 1 3.2-.5l1.1.7a2.2 2.2 0 0 1 .5 3.2l-1.1.7M7.9 9.9l-.7 1.1a2.2 2.2 0 0 1-3.2.5l-1.1-.7a2.2 2.2 0 0 1-.5-3.2l1.1-.7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              Connections
+            </button>
+          )}
           <div className="flex items-center gap-2.5">
             <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-line bg-raised text-2xs font-semibold uppercase text-fg-muted">
               {userLabel.charAt(0)}

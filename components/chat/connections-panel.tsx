@@ -1,0 +1,236 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import { AppLogo } from '@/components/landing/parts';
+import type { AppConnection } from '@/lib/types';
+
+type AuthHeaders = () => Promise<Record<string, string>>;
+
+export function ConnectionsPanel({
+  open,
+  onClose,
+  authHeaders,
+}: {
+  open: boolean;
+  onClose: () => void;
+  authHeaders: AuthHeaders;
+}) {
+  const [connections, setConnections] = useState<AppConnection[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busySlug, setBusySlug] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/connections', {
+        headers: await authHeaders(),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(body.error || 'Could not load connections');
+      }
+      const data = (await res.json()) as { connections: AppConnection[] };
+      const sorted = [...data.connections].sort((a, b) => {
+        if (a.status !== b.status) {
+          return a.status === 'connected' ? -1 : 1;
+        }
+        return a.name.localeCompare(b.name);
+      });
+      setConnections(sorted);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not load connections');
+    } finally {
+      setLoading(false);
+    }
+  }, [authHeaders]);
+
+  useEffect(() => {
+    if (!open) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- refresh sets state after fetch
+    refresh();
+  }, [open, refresh]);
+
+  // After OAuth in another tab, refetch when the user comes back.
+  useEffect(() => {
+    if (!open) return;
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
+    };
+  }, [open, refresh]);
+
+  const connect = async (slug: string) => {
+    setBusySlug(slug);
+    setError(null);
+    try {
+      const res = await fetch('/api/connections', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(await authHeaders()),
+        },
+        body: JSON.stringify({ toolkit: slug }),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        redirectUrl?: string;
+        error?: string;
+      };
+      if (!res.ok || !body.redirectUrl) {
+        throw new Error(body.error || 'Could not start connection');
+      }
+      window.open(body.redirectUrl, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not start connection');
+    } finally {
+      setBusySlug(null);
+    }
+  };
+
+  const disconnect = async (connection: AppConnection) => {
+    if (!connection.connectionId) return;
+    setBusySlug(connection.slug);
+    setError(null);
+    try {
+      const res = await fetch('/api/connections', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(await authHeaders()),
+        },
+        body: JSON.stringify({ connectionId: connection.connectionId }),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(body.error || 'Could not disconnect');
+      }
+      await refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not disconnect');
+    } finally {
+      setBusySlug(null);
+    }
+  };
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-label="Close connections"
+        onClick={onClose}
+        className={`fixed inset-0 z-40 bg-[var(--scrim)] backdrop-blur-[2px] transition-opacity duration-300 ease-swift ${
+          open
+            ? 'visible opacity-100'
+            : 'invisible opacity-0 pointer-events-none'
+        }`}
+      />
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="connections-title"
+        className={`fixed inset-y-0 right-0 z-50 flex w-full max-w-[360px] flex-col border-l border-line bg-panel shadow-[var(--drawer-shadow)] transition-[transform,visibility] duration-300 ease-swift ${
+          open ? 'visible translate-x-0' : 'invisible translate-x-full'
+        }`}
+      >
+        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line px-4">
+          <div className="min-w-0">
+            <h2
+              id="connections-title"
+              className="text-sm font-semibold tracking-tight text-fg"
+            >
+              Connections
+            </h2>
+            <p className="truncate text-2xs text-fg-faint">
+              Apps Sakhi can use on your behalf
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-raised hover:text-fg"
+          >
+            <svg viewBox="0 0 14 14" aria-hidden="true" className="h-3.5 w-3.5">
+              <path
+                d="M3.2 3.2 10.8 10.8M10.8 3.2 3.2 10.8"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-3 py-3">
+          {error && (
+            <p className="mb-3 rounded-lg border border-[var(--danger-line)] bg-[var(--danger-wash)] px-3 py-2 text-xs text-danger">
+              {error}
+            </p>
+          )}
+
+          {loading && connections.length === 0 ? (
+            <p className="px-2 py-6 text-xs text-fg-faint">Loading apps…</p>
+          ) : (
+            <ul className="space-y-px">
+              {connections.map(connection => {
+                const connected = connection.status === 'connected';
+                const busy = busySlug === connection.slug;
+                return (
+                  <li
+                    key={connection.slug}
+                    className="flex items-center gap-2.5 rounded-lg px-2 py-2 hover:bg-raised"
+                  >
+                    <AppLogo
+                      slug={connection.slug}
+                      name={connection.name}
+                      className="h-8 w-8"
+                      pad="p-1"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium text-fg">
+                        {connection.name}
+                      </p>
+                      <p
+                        className={`text-2xs ${
+                          connected ? 'text-accent' : 'text-fg-faint'
+                        }`}
+                      >
+                        {connected ? 'Connected' : 'Not connected'}
+                      </p>
+                    </div>
+                    {connected ? (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => disconnect(connection)}
+                        className="shrink-0 rounded-md px-2 py-1 text-2xs font-medium text-danger transition-colors hover:bg-[var(--danger-wash)] disabled:opacity-50"
+                      >
+                        {busy ? '…' : 'Disconnect'}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => connect(connection.slug)}
+                        className="shrink-0 rounded-md border border-[var(--accent-line)] bg-[var(--accent-wash)] px-2 py-1 text-2xs font-medium text-accent transition-colors hover:border-[var(--accent-line-hover)] hover:bg-[var(--accent-wash-hover)] disabled:opacity-50"
+                      >
+                        {busy ? '…' : 'Connect'}
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </aside>
+    </>
+  );
+}

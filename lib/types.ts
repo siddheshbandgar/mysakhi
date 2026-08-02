@@ -5,3 +5,10 @@ export type ChatMeta = {
   createdAt: number;
   updatedAt: number;
 };
+
+export type AppConnection = {
+  slug: string;
+  name: string;
+  status: 'connected' | 'disconnected';
+  connectionId?: string;
+};

@@ -3,6 +3,7 @@
 import type { UIMessage } from 'ai';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { Mark } from '@/components/mark';
 import { ToolStatus } from './tool-status';
 
 // Pull OAuth/connect links out of MANAGE_CONNECTIONS output so the user
@@ -47,35 +48,6 @@ function ConnectCard({ url }: { url: string }) {
   );
 }
 
-/** Two circles, overlapping. The company you keep. */
-function Mark() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className="h-[15px] w-[15px]">
-      <path
-        d="M10 6.312A4.4 4.4 0 0 1 10 13.688 4.4 4.4 0 0 1 10 6.312Z"
-        fill="currentColor"
-        opacity="0.9"
-      />
-      <circle
-        cx="7.6"
-        cy="10"
-        r="4.4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-      <circle
-        cx="12.4"
-        cy="10"
-        r="4.4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-      />
-    </svg>
-  );
-}
-
 export function Message({ message }: { message: UIMessage }) {
   const isUser = message.role === 'user';
 
@@ -99,7 +71,7 @@ export function Message({ message }: { message: UIMessage }) {
         aria-hidden="true"
         className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-line bg-raised text-fg-subtle"
       >
-        <Mark />
+        <Mark className="h-[15px] w-[15px]" mono />
       </span>
       <div className="min-w-0 flex-1 space-y-3">
         {message.parts.map((part, i) => {

@@ -145,6 +145,15 @@
   --scrollbar: #2b2b31;
   --scrollbar-hover: #3d3d45;
 
+  /* --- Logo plates -----------------------------------------
+     Third-party marks are shipped as flat SVGs and several of
+     them (Notion, GitHub, X) are solid black, so they vanish on
+     ink. Every logo therefore sits on a plate rather than on the
+     surface — which also makes them read as app icons, which is
+     what they are.                                             */
+  --logo-plate: #edecee;
+  --logo-plate-line: rgb(255 255 255 / 0.08);
+
   /* --- Atmosphere ------------------------------------------
      Amber stops being an accent here and becomes light. The
      bloom is scoped to the block that owns it, so warmth
@@ -219,6 +228,10 @@
 
   --scrollbar: #d5d1cb;
   --scrollbar-hover: #bab5ae;
+
+  --logo-plate: #ffffff;
+  --logo-plate-line: #e7e4e0;
+
   --glow-hot: rgb(255 196 122 / 0.42);
   --glow-core: rgb(242 176 96 / 0.34);
   --glow-mid: rgb(230 158 80 / 0.13);
@@ -284,6 +297,10 @@
 
     --scrollbar: #d5d1cb;
     --scrollbar-hover: #bab5ae;
+
+    --logo-plate: #ffffff;
+    --logo-plate-line: #e7e4e0;
+
     --glow-hot: rgb(255 196 122 / 0.42);
     --glow-core: rgb(242 176 96 / 0.34);
     --glow-mid: rgb(230 158 80 / 0.13);
@@ -535,6 +552,160 @@ summary {
     background-clip: border-box;
     color: var(--color-fg);
   }
+}
+
+/* ============================================================
+   Landing
+
+   Everything here animates `transform`/`opacity` only, so the
+   whole page stays on the compositor. Nothing loops faster than
+   it needs to, and the global reduced-motion block above stops
+   all of it — each animation's resting state is its natural
+   layout position, never a keyframe, so switching motion off
+   leaves the page correct rather than frozen mid-drift.
+   ============================================================ */
+
+/* A slow conic sweep behind the hero. Blurred past recognition,
+   so it reads as light moving through the page rather than as a
+   gradient someone put there. */
+@keyframes aurora {
+  from {
+    rotate: 0turn;
+  }
+  to {
+    rotate: 1turn;
+  }
+}
+
+.aurora {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: min(900px, 130vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.75;
+  filter: blur(72px);
+  will-change: rotate;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    var(--glow-core) 55deg,
+    transparent 140deg,
+    var(--glow-hot) 215deg,
+    transparent 310deg
+  );
+  animation: aurora 42s linear infinite;
+}
+
+/* Individual `--dx`/`--dy` per element, so a field of these never
+   falls into step with itself. */
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(var(--dx, 0px), var(--dy, -12px), 0);
+  }
+}
+
+.drift {
+  animation: drift var(--dur, 9s) ease-in-out var(--delay, 0s) infinite;
+}
+
+@keyframes levitate {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.levitate {
+  animation: levitate 8s ease-in-out infinite;
+}
+
+/* The track holds two copies of the row, so translating it exactly
+   half its width lands on an identical frame and the seam is
+   never visible. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.marquee-track {
+  width: max-content;
+  animation: marquee var(--dur, 60s) linear infinite;
+}
+
+.marquee-reverse {
+  animation-direction: reverse;
+}
+
+.marquee-mask:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 10%,
+    #000 90%,
+    transparent
+  );
+}
+
+@keyframes caret {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  46%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.caret {
+  animation: caret 1.05s steps(1) infinite;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pop {
+  animation: pop 0.34s var(--ease-swift) both;
+}
+
+/* See --logo-plate. */
+.logo-plate {
+  background: var(--logo-plate);
+  border: 1px solid var(--logo-plate-line);
 }
 
 /* ============================================================

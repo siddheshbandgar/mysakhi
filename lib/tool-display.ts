@@ -15,13 +15,35 @@ const APP_NAMES: Record<string, string> = {
   googledrive: 'Google Drive',
   googledocs: 'Google Docs',
   googlesheets: 'Google Sheets',
+  google_search_console: 'Search Console',
   notion: 'Notion',
   slack: 'Slack',
   github: 'GitHub',
   linear: 'Linear',
   trello: 'Trello',
+  instagram: 'Instagram',
+  linkedin: 'LinkedIn',
+  twitter: 'Twitter',
+  youtube: 'YouTube',
+  jira: 'Jira',
+  metaads: 'Meta Ads',
   composio_search: 'Web Search',
 };
+
+// Longest-first so GOOGLE_SEARCH_CONSOLE_* resolves to google_search_console,
+// not google.
+const APP_SLUGS_BY_LENGTH = Object.keys(APP_NAMES).sort(
+  (a, b) => b.length - a.length,
+);
+
+function appSlugFromToolName(toolName: string): string {
+  const lower = toolName.toLowerCase();
+  const match = APP_SLUGS_BY_LENGTH.find(
+    slug => lower === slug || lower.startsWith(`${slug}_`),
+  );
+  if (match) return match;
+  return toolName.split('_')[0]?.toLowerCase() ?? toolName.toLowerCase();
+}
 
 // Meta-tools get bespoke copy; app tools derive from their slug prefix.
 const META: Record<string, ToolDisplay> = {
@@ -68,6 +90,10 @@ export function logoUrl(appSlug: string): string | null {
   return `https://logos.composio.dev/api/${encodeURIComponent(appSlug)}`;
 }
 
+export function appDisplayName(appSlug: string): string {
+  return APP_NAMES[appSlug] ?? titleCase(appSlug.replace(/_/g, ' '));
+}
+
 export function toolDisplay(toolName: string): ToolDisplay {
   const upper = toolName.toUpperCase();
   if (META[upper]) return META[upper];
@@ -80,11 +106,14 @@ export function toolDisplay(toolName: string): ToolDisplay {
     };
   }
 
-  // App tools look like GMAIL_FETCH_EMAILS -> app prefix + action.
-  const [prefix, ...rest] = toolName.split('_');
-  const appSlug = prefix.toLowerCase();
-  const appName = APP_NAMES[appSlug] ?? titleCase(appSlug);
-  const action = rest.join(' ').toLowerCase() || 'working';
+  // App tools look like GMAIL_FETCH_EMAILS / GOOGLE_SEARCH_CONSOLE_LIST_SITES.
+  const appSlug = appSlugFromToolName(toolName);
+  const appName = APP_NAMES[appSlug] ?? titleCase(appSlug.replace(/_/g, ' '));
+  const action =
+    toolName
+      .slice(appSlug.length + 1)
+      .replace(/_/g, ' ')
+      .toLowerCase() || 'working';
   return {
     appSlug,
     appName,
@@ -113,8 +142,8 @@ export function appsFromExecuteInput(input: unknown): string[] {
     };
     scan(input);
     const slugs = tools
-      .map(t => t.split('_')[0].toLowerCase())
-      .filter(s => s !== 'composio');
+      .map(t => appSlugFromToolName(t))
+      .filter(s => s !== 'composio' && s !== 'composio_search');
     return [...new Set(slugs)];
   } catch {
     return [];

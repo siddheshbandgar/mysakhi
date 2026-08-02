@@ -15,9 +15,9 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "MySakhi — Your AI assistant that actually does the work",
+  title: "MySakhi · Get ahead. Just ask.",
   description:
-    "A learning rebuild of Sakhi AI: a chat assistant with a Composio execution layer across 200+ apps.",
+    "Your AI friend for getting ahead: ask in a sentence and it does the errand for you, inside Gmail, Calendar, Notion, Slack, GitHub and 200+ more.",
 };
 
 // Resolves the theme before first paint, so the page never renders in the

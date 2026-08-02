@@ -1,5 +1,9 @@
 import { Composio } from '@composio/core';
 import { VercelProvider } from '@composio/vercel';
+import { appDisplayName } from '@/lib/tool-display';
+import type { AppConnection } from '@/lib/types';
+
+export type { AppConnection };
 
 // One Composio client for the whole server. The VercelProvider makes
 // session.tools() return tools in Vercel AI SDK format, so they plug
@@ -19,6 +23,10 @@ export function getComposio(): Composio<VercelProvider> {
 // Toolkits surfaced to the Tool Router. This is the catalog the meta-tools
 // (COMPOSIO_SEARCH_TOOLS etc.) can discover from — not what gets stuffed
 // into the LLM context.
+//
+// Keep in step with WIRED in components/landing/app-marquee.tsx: the landing
+// page names these apps by logo, so anything listed there has to be reachable
+// from here.
 export const TOOLKITS = [
   'gmail',
   'googlecalendar',
@@ -31,8 +39,22 @@ export const TOOLKITS = [
   'linear',
   'trello',
   'instagram', // Business/Creator accounts only — personal accounts can't connect
+  'linkedin',
+  'twitter', // needs your own X developer app in Composio (not managed OAuth)
+  'youtube',
+  'jira',
+  'google_search_console', // SEO: Search Console queries, sitemaps, URL inspect
+  'metaads', // Meta Ads — needs your own Meta app credentials in Composio
   'composio_search', // web search, no auth needed
-];
+] as const;
+
+export type ToolkitSlug = (typeof TOOLKITS)[number];
+
+/** Toolkits that require OAuth / API auth — shown in the Connections panel. */
+export const CONNECTABLE_TOOLKITS = TOOLKITS.filter(
+  (slug): slug is Exclude<ToolkitSlug, 'composio_search'> =>
+    slug !== 'composio_search',
+);
 
 // Some Composio tool executions hang indefinitely instead of erroring
 // (observed: COMPOSIO_SEARCH_NEWS with the `when` time-filter never
@@ -95,8 +117,78 @@ function withExecutionTimeout<T extends Record<string, unknown>>(tools: T): T {
 export async function getToolsForUser(userId: string) {
   const client = getComposio();
   const session = await client.sessions.create(userId, {
-    toolkits: TOOLKITS,
+    toolkits: [...TOOLKITS],
     manageConnections: true,
   });
   return withExecutionTimeout(await session.tools());
+}
+
+/**
+ * Merge Composio connected accounts onto the connectable toolkit catalog.
+ * Only ACTIVE accounts count as connected; pick the newest ACTIVE if several.
+ */
+export async function listConnections(userId: string): Promise<AppConnection[]> {
+  const client = getComposio();
+  const { items } = await client.connectedAccounts.list({
+    userIds: [userId],
+    toolkitSlugs: [...CONNECTABLE_TOOLKITS],
+  });
+
+  const bySlug = new Map<string, { id: string; status: string; updatedAt: string }>();
+  for (const item of items) {
+    const slug = item.toolkit.slug.toLowerCase();
+    const existing = bySlug.get(slug);
+    const newer =
+      !existing ||
+      (item.status === 'ACTIVE' && existing.status !== 'ACTIVE') ||
+      (item.status === existing.status && item.updatedAt > existing.updatedAt);
+    if (newer) {
+      bySlug.set(slug, {
+        id: item.id,
+        status: item.status,
+        updatedAt: item.updatedAt,
+      });
+    }
+  }
+
+  return CONNECTABLE_TOOLKITS.map(slug => {
+    const conn = bySlug.get(slug);
+    const connected = conn?.status === 'ACTIVE';
+    return {
+      slug,
+      name: appDisplayName(slug),
+      status: connected ? 'connected' : 'disconnected',
+      connectionId: connected ? conn!.id : undefined,
+    };
+  });
+}
+
+/** Start OAuth for a toolkit; returns the Composio redirect URL. */
+export async function startConnection(
+  userId: string,
+  toolkit: string,
+): Promise<string> {
+  if (!CONNECTABLE_TOOLKITS.includes(toolkit as (typeof CONNECTABLE_TOOLKITS)[number])) {
+    throw new Error(`Unknown toolkit: ${toolkit}`);
+  }
+  const request = await getComposio().toolkits.authorize(userId, toolkit);
+  if (!request.redirectUrl) {
+    throw new Error(`No redirect URL returned for ${toolkit}`);
+  }
+  return request.redirectUrl;
+}
+
+/** Disconnect an account after verifying it belongs to this user. */
+export async function removeConnection(
+  userId: string,
+  connectionId: string,
+): Promise<void> {
+  const client = getComposio();
+  const { items } = await client.connectedAccounts.list({
+    userIds: [userId],
+  });
+  if (!items.some(item => item.id === connectionId)) {
+    throw new Error('Connection not found');
+  }
+  await client.connectedAccounts.delete(connectionId);
 }
