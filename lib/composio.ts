@@ -40,12 +40,15 @@ export const TOOLKITS = [
   'trello',
   'instagram', // Business/Creator accounts only — personal accounts can't connect
   'linkedin',
-  'twitter', // needs your own X developer app in Composio (not managed OAuth)
   'youtube',
   'jira',
   'google_search_console', // SEO: Search Console queries, sitemaps, URL inspect
-  'metaads', // Meta Ads — needs your own Meta app credentials in Composio
   'composio_search', // web search, no auth needed
+  // Not included: twitter, metaads — Composio has no managed OAuth for
+  // either, so connecting requires registering your own developer app
+  // (X / Meta) and adding its credentials as a custom auth config in the
+  // Composio dashboard. Until that's done, listing them here would show a
+  // "Connect" button that 404s for every user.
 ] as const;
 
 export type ToolkitSlug = (typeof TOOLKITS)[number];
@@ -163,7 +166,15 @@ export async function listConnections(userId: string): Promise<AppConnection[]> 
   });
 }
 
-/** Start OAuth for a toolkit; returns the Composio redirect URL. */
+/**
+ * Start OAuth for a toolkit; returns the Composio redirect URL.
+ *
+ * `composio.toolkits.authorize()` looked like the obvious method for this,
+ * but it wraps the legacy `POST /connected_accounts` endpoint, which
+ * Composio has retired for managed OAuth — every call now 400s/404s. The
+ * supported replacement is two calls: look up the toolkit's auth config,
+ * then create a connection request against it with `connectedAccounts.link`.
+ */
 export async function startConnection(
   userId: string,
   toolkit: string,
@@ -171,7 +182,15 @@ export async function startConnection(
   if (!CONNECTABLE_TOOLKITS.includes(toolkit as (typeof CONNECTABLE_TOOLKITS)[number])) {
     throw new Error(`Unknown toolkit: ${toolkit}`);
   }
-  const request = await getComposio().toolkits.authorize(userId, toolkit);
+
+  const client = getComposio();
+  const { items } = await client.authConfigs.list({ toolkit });
+  const authConfig = items[0];
+  if (!authConfig) {
+    throw new Error(`No auth config found for ${toolkit}`);
+  }
+
+  const request = await client.connectedAccounts.link(userId, authConfig.id);
   if (!request.redirectUrl) {
     throw new Error(`No redirect URL returned for ${toolkit}`);
   }

@@ -19,11 +19,9 @@ const WIRED = [
   { slug: "trello", name: "Trello" },
   { slug: "instagram", name: "Instagram" },
   { slug: "linkedin", name: "LinkedIn" },
-  { slug: "twitter", name: "Twitter" },
   { slug: "youtube", name: "YouTube" },
   { slug: "jira", name: "Jira" },
   { slug: "google_search_console", name: "Search Console" },
-  { slug: "metaads", name: "Meta Ads" },
 ];
 
 /**

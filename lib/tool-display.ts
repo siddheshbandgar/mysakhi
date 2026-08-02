@@ -23,10 +23,8 @@ const APP_NAMES: Record<string, string> = {
   trello: 'Trello',
   instagram: 'Instagram',
   linkedin: 'LinkedIn',
-  twitter: 'Twitter',
   youtube: 'YouTube',
   jira: 'Jira',
-  metaads: 'Meta Ads',
   composio_search: 'Web Search',
 };
 
