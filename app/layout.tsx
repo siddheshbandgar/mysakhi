@@ -1,6 +1,18 @@
 import type { Metadata } from "next";
+import { Fraunces } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
 import "./globals.css";
+
+// The speaking voice. Fraunces is an old-style serif with a soft, slightly
+// wonky character — warm and hand-made rather than cold and editorial. It is
+// used only for things MySakhi "says"; all chrome stays in the neutral sans.
+// Self-hosted at build time by next/font, so no runtime CDN.
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  display: "swap",
+  axes: ["SOFT", "WONK", "opsz"],
+  variable: "--font-fraunces",
+});
 
 export const metadata: Metadata = {
   title: "MySakhi — Your AI assistant that actually does the work",
@@ -19,7 +31,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${fraunces.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
       <head>
         {/* Must be a parser-executed inline script: next/script's
             beforeInteractive queues into __next_s and runs after the

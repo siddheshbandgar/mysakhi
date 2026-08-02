@@ -9,32 +9,32 @@ import { ModelPicker } from '@/components/chat/model-picker';
 import { Sidebar } from '@/components/chat/sidebar';
 import { signInWithGoogle, signOut } from '@/lib/firebase';
 import { DEFAULT_MODEL_ID } from '@/lib/models';
+import { logoUrl } from '@/lib/tool-display';
 import type { ChatMeta } from '@/lib/types';
 
+// Openers written as whole sentences, the way someone would actually
+// say them — and tagged with the app they'll touch, so the first screen
+// tells you what this thing reaches.
 const SUGGESTIONS = [
   {
-    label: 'Summarize unread email',
+    app: 'gmail',
     hint: 'Gmail',
-    text: 'Summarize my unread emails',
-    icon: 'M2.4 5.4A1.6 1.6 0 0 1 4 3.8h8a1.6 1.6 0 0 1 1.6 1.6v5.2A1.6 1.6 0 0 1 12 12.2H4a1.6 1.6 0 0 1-1.6-1.6ZM2.7 5.6 8 9l5.3-3.4',
+    text: 'Summarise my unread email and draft the replies',
   },
   {
-    label: 'Plan my day',
+    app: 'googlecalendar',
     hint: 'Calendar',
-    text: 'Check my calendar and plan today',
-    icon: 'M8 3.6a4.4 4.4 0 1 0 0 8.8 4.4 4.4 0 0 0 0-8.8ZM8 5.6V8l1.7 1',
+    text: 'What does my day look like? Move anything that clashes',
   },
   {
-    label: 'What can you do?',
-    hint: 'Capabilities',
-    text: 'What can you do?',
-    icon: 'M8 2.9 9.2 6.1 12.4 7.3 9.2 8.5 8 11.7 6.8 8.5 3.6 7.3 6.8 6.1Z',
+    app: 'notion',
+    hint: 'Notion',
+    text: 'Turn my latest notes into next steps in Notion',
   },
   {
-    label: 'Catch me up on AI',
+    app: 'composio_search',
     hint: 'Web search',
-    text: 'Search the web for AI news today',
-    icon: 'M8 3.2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6ZM3.2 8h9.6M8 3.2c1.3 1.3 2 3 2 4.8s-.7 3.5-2 4.8c-1.3-1.3-2-3-2-4.8s.7-3.5 2-4.8Z',
+    text: 'Catch me up on the AI news from this week',
   },
 ];
 
@@ -92,6 +92,31 @@ function ThemeToggle() {
   );
 }
 
+/** The real logo of a real app, so the first screen names what it reaches. */
+function AppMark({ slug, name }: { slug: string; name: string }) {
+  const url = logoUrl(slug);
+  const [failed, setFailed] = useState(false);
+  const base = 'h-5 w-5 shrink-0 rounded-[5px] ring-1 ring-line';
+  if (!url || failed) {
+    return (
+      <span
+        className={`${base} flex items-center justify-center bg-overlay text-[9px] font-semibold uppercase text-fg-muted`}
+      >
+        {name.charAt(0)}
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- remote CDN logos, next/image needs domain config
+    <img
+      src={url}
+      alt=""
+      className={`${base} object-contain`}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 /** Two circles, overlapping. The company you keep. */
 function Mark({ className = 'h-7 w-7' }: { className?: string }) {
   return (
@@ -134,9 +159,9 @@ export default function ChatPage() {
   if (!localMode && user === null) {
     return (
       <Shell>
-        <div className="w-full max-w-[380px]">
+        <div>
           <Mark className="h-8 w-8 text-fg" />
-          <h1 className="mt-7 text-2xl font-semibold text-fg">
+          <h1 className="mt-7 font-display text-3xl font-medium tracking-[-0.015em] text-fg">
             Sign in to continue
           </h1>
           <p className="mt-2 text-base leading-6 text-fg-muted">
@@ -185,11 +210,12 @@ function GoogleGlyph() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex h-dvh flex-col items-center justify-center bg-canvas px-6">
-      <div className="absolute right-4 top-4">
+    <div className="relative isolate flex h-dvh flex-col items-center justify-center overflow-hidden bg-canvas px-6">
+      <div className="atmosphere" aria-hidden="true" />
+      <div className="absolute right-4 top-4 z-10">
         <ThemeToggle />
       </div>
-      {children}
+      <div className="relative z-10 w-full max-w-[380px]">{children}</div>
     </div>
   );
 }
@@ -325,8 +351,11 @@ function ChatApp() {
         onClose={() => setMobileSidebarOpen(false)}
       />
 
-      <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line px-3 sm:px-5">
+      {/* The light gathers where you speak: the bloom is anchored to the
+          bottom of the column, so the composer sits in the warm part. */}
+      <main className="relative isolate flex min-w-0 flex-1 flex-col">
+        <div className="atmosphere soft" aria-hidden="true" />
+        <header className="relative z-10 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line px-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-1.5">
             <button
               onClick={() => setMobileSidebarOpen(true)}
@@ -353,72 +382,55 @@ function ChatApp() {
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto">
+        <div className="relative z-10 flex-1 overflow-y-auto">
           <div className="mx-auto flex w-full max-w-[720px] flex-col gap-7 px-4 py-8 sm:px-6">
             {messages.length === 0 && (
-              <div className="rise mt-10 sm:mt-[12vh]">
-                <Mark className="h-8 w-8 text-fg" />
-                <h2 className="mt-7 text-3xl font-semibold text-fg sm:text-4xl">
-                  What can I take
-                  <br className="hidden sm:block" /> off your plate?
+              <div className="rise mt-6 text-center sm:mt-[5vh]">
+                <Mark className="mx-auto h-9 w-9 text-fg" />
+                <h2 className="mt-7 font-display text-3xl font-medium tracking-[-0.02em] text-fg sm:text-5xl">
+                  What needs doing?
                 </h2>
-                <p className="mt-3 max-w-sm text-md leading-relaxed text-fg-muted">
-                  I can search, organize, and act across the apps you already
-                  use — and show you every step.
+                <p className="mx-auto mt-4 max-w-md text-md leading-relaxed text-fg-muted">
+                  Ask the way you&apos;d ask a friend. I&apos;ll go and do it
+                  across your apps — and show you every step on the way.
                 </p>
 
-                <div className="mt-9 grid overflow-hidden rounded-xl border border-line sm:grid-cols-2">
-                  {SUGGESTIONS.map((s, i) => (
-                    <button
-                      key={s.label}
-                      onClick={() => submit(s.text)}
-                      aria-label={s.text}
-                      className={`group flex items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-raised ${
-                        i % 2 === 0 ? 'sm:border-r sm:border-line' : ''
-                      } ${i < 2 ? 'border-b border-line' : ''} ${
-                        i === 2 ? 'border-b border-line sm:border-b-0' : ''
-                      }`}
-                    >
-                      <svg
-                        viewBox="0 0 16 16"
-                        aria-hidden="true"
-                        className="h-4 w-4 shrink-0 text-fg-faint transition-colors group-hover:text-accent"
+                <ul className="mx-auto mt-9 max-w-xl space-y-2 text-left">
+                  {SUGGESTIONS.map(s => (
+                    <li key={s.text}>
+                      <button
+                        onClick={() => submit(s.text)}
+                        aria-label={s.text}
+                        className="group flex w-full items-center gap-3 rounded-xl border border-line bg-raised px-3.5 py-3 text-left transition-colors hover:border-line-strong hover:bg-overlay"
                       >
-                        <path
-                          d={s.icon}
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm text-fg-muted transition-colors group-hover:text-fg">
-                          {s.label}
+                        <AppMark slug={s.app} name={s.hint} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-sm leading-5 text-fg-muted transition-colors group-hover:text-fg">
+                            &ldquo;{s.text}&rdquo;
+                          </span>
+                          <span className="mt-1 block text-2xs uppercase tracking-[0.12em] text-fg-faint">
+                            {s.hint}
+                          </span>
                         </span>
-                        <span className="mt-0.5 block text-2xs text-fg-faint">
-                          {s.hint}
+                        <span
+                          aria-hidden="true"
+                          className="shrink-0 text-fg-faint opacity-0 transition-all duration-200 ease-swift group-hover:translate-x-0.5 group-hover:opacity-100"
+                        >
+                          <svg viewBox="0 0 12 12" className="h-3 w-3">
+                            <path
+                              d="M2.6 6h6.8M6.6 3.2 9.4 6l-2.8 2.8"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.3"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            />
+                          </svg>
                         </span>
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className="shrink-0 text-fg-faint opacity-0 transition-all duration-200 ease-swift group-hover:translate-x-0.5 group-hover:opacity-100"
-                      >
-                        <svg viewBox="0 0 12 12" className="h-3 w-3">
-                          <path
-                            d="M2.6 6h6.8M6.6 3.2 9.4 6l-2.8 2.8"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="1.3"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </span>
-                    </button>
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             )}
 
@@ -450,7 +462,7 @@ function ChatApp() {
           </div>
         </div>
 
-        <footer className="relative shrink-0 px-4 pb-4 sm:px-6 sm:pb-5">
+        <footer className="relative z-10 shrink-0 px-4 pb-4 sm:px-6 sm:pb-5">
           {/* Lets the transcript dissolve into the composer instead of
               colliding with it. */}
           <div

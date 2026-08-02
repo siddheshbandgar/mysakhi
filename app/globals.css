@@ -52,7 +52,12 @@
   --color-solid-hover: #ffffff;
   --color-on-solid: #0e0e10;
 
-  /* --- Typefaces -------------------------------------------- */
+  /* --- Typefaces --------------------------------------------
+     Two voices. `display` is what MySakhi says — greetings,
+     invitations, headlines. `sans` is chrome: labels, controls,
+     transcripts, anything the product is merely reporting.     */
+  --font-display: var(--font-fraunces), ui-serif, Georgia, "Times New Roman",
+    serif;
   --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
     Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
@@ -139,6 +144,18 @@
 
   --scrollbar: #2b2b31;
   --scrollbar-hover: #3d3d45;
+
+  /* --- Atmosphere ------------------------------------------
+     Amber stops being an accent here and becomes light. The
+     bloom is scoped to the block that owns it, so warmth
+     gathers where the conversation happens rather than
+     flooding the page.                                        */
+  --glow-hot: rgb(255 194 120 / 0.3);
+  --glow-core: rgb(235 158 66 / 0.3);
+  --glow-mid: rgb(226 140 60 / 0.09);
+  --horizon: rgb(255 220 175 / 0.92);
+  --grain-opacity: 0.038;
+  --grain-blend: overlay;
 }
 
 /* ------------------------------------------------------------
@@ -202,6 +219,12 @@
 
   --scrollbar: #d5d1cb;
   --scrollbar-hover: #bab5ae;
+  --glow-hot: rgb(255 196 122 / 0.42);
+  --glow-core: rgb(242 176 96 / 0.34);
+  --glow-mid: rgb(230 158 80 / 0.13);
+  --horizon: rgb(196 124 34 / 0.55);
+  --grain-opacity: 0.03;
+  --grain-blend: multiply;
 }
 
 /* No stored choice → follow the OS. The inline script in
@@ -261,6 +284,12 @@
 
     --scrollbar: #d5d1cb;
     --scrollbar-hover: #bab5ae;
+    --glow-hot: rgb(255 196 122 / 0.42);
+    --glow-core: rgb(242 176 96 / 0.34);
+    --glow-mid: rgb(230 158 80 / 0.13);
+    --horizon: rgb(196 124 34 / 0.55);
+    --grain-opacity: 0.03;
+    --grain-blend: multiply;
   }
 }
 
@@ -350,6 +379,85 @@ summary {
 }
 :root[data-theme="light"] .when-dark {
   display: none;
+}
+
+/* ============================================================
+   Atmosphere
+
+   "The light gathers where you speak." A warm bloom is anchored
+   to the bottom of whichever block owns the conversation — the
+   hero on the landing page, the composer in the chat — so the
+   page has a lit place and a quiet place rather than an even
+   wash. Grain sits over the whole thing to keep the gradient
+   from looking like vector haze.
+   ============================================================ */
+
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* The bloom: a wide, shallow ellipse sitting just off the bottom
+   edge, so only its upper curve is visible — light spilling in. */
+.atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* Brightest along the bottom edge and fading upward — a sunset,
+     not a spotlight. Two sources: a tight hot centre and a wide
+     shallow falloff. A single stop reads as fog; the pair reads as
+     something actually lit. The hard bottom edge is intentional and
+     is dressed by .horizon, so it reads as a horizon rather than a
+     clipped rectangle. */
+  background:
+    radial-gradient(52% 24% at 50% 100%, var(--glow-hot) 0%, transparent 74%),
+    radial-gradient(
+      124% 44% at 50% 103%,
+      var(--glow-core) 0%,
+      var(--glow-mid) 44%,
+      transparent 76%
+    );
+}
+
+.atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='140' height='140' filter='url(%23g)'/></svg>");
+}
+
+/* Inside the app the same light is turned down: it should warm the
+   room the composer sits in, never compete with a transcript. */
+.atmosphere.soft::before {
+  opacity: 0.42;
+  background:
+    radial-gradient(34% 15% at 50% 114%, var(--glow-hot) 0%, transparent 74%),
+    radial-gradient(
+      96% 26% at 50% 116%,
+      var(--glow-core) 0%,
+      var(--glow-mid) 48%,
+      transparent 78%
+    );
+}
+
+/* The horizon: a hairline where the warmth crests, brightest at
+   the centre. One line does more for depth than another gradient. */
+.horizon {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--horizon) 50%,
+    transparent 100%
+  );
 }
 
 /* ============================================================
