@@ -19,6 +19,7 @@ export function ConnectionsPanel({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busySlug, setBusySlug] = useState<string | null>(null);
+  const [pendingAuthUrl, setPendingAuthUrl] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -47,7 +48,11 @@ export function ConnectionsPanel({
   }, [authHeaders]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setPendingAuthUrl(null);
+      setError(null);
+      return;
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- refresh sets state after fetch
     refresh();
   }, [open, refresh]);
@@ -56,7 +61,10 @@ export function ConnectionsPanel({
   useEffect(() => {
     if (!open) return;
     const onVisible = () => {
-      if (document.visibilityState === 'visible') refresh();
+      if (document.visibilityState === 'visible') {
+        setPendingAuthUrl(null);
+        refresh();
+      }
     };
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('focus', onVisible);
@@ -69,6 +77,13 @@ export function ConnectionsPanel({
   const connect = async (slug: string) => {
     setBusySlug(slug);
     setError(null);
+    setPendingAuthUrl(null);
+
+    // Open the tab in the same user-gesture turn. Doing window.open() after
+    // await fetch is treated as a popup and silently blocked — which looks
+    // like "Connect does nothing / doesn't redirect".
+    const popup = window.open('about:blank', '_blank');
+
     try {
       const res = await fetch('/api/connections', {
         method: 'POST',
@@ -83,10 +98,21 @@ export function ConnectionsPanel({
         error?: string;
       };
       if (!res.ok || !body.redirectUrl) {
+        popup?.close();
         throw new Error(body.error || 'Could not start connection');
       }
-      window.open(body.redirectUrl, '_blank', 'noopener,noreferrer');
+
+      if (popup && !popup.closed) {
+        popup.location.href = body.redirectUrl;
+      } else {
+        // Popup still blocked (strict browser settings) — show a manual link.
+        setPendingAuthUrl(body.redirectUrl);
+        setError(
+          'Your browser blocked the authorize window. Open it with the link below.',
+        );
+      }
     } catch (err) {
+      popup?.close();
       setError(err instanceof Error ? err.message : 'Could not start connection');
     } finally {
       setBusySlug(null);
@@ -170,9 +196,29 @@ export function ConnectionsPanel({
 
         <div className="flex-1 overflow-y-auto px-3 py-3">
           {error && (
-            <p className="mb-3 rounded-xl border border-[var(--danger-line)] bg-[var(--danger-wash)] px-3.5 py-2.5 text-sm text-danger">
-              {error}
-            </p>
+            <div className="mb-3 space-y-2 rounded-xl border border-[var(--danger-line)] bg-[var(--danger-wash)] px-3.5 py-2.5">
+              <p className="text-sm text-danger">{error}</p>
+              {pendingAuthUrl && (
+                <a
+                  href={pendingAuthUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-accent underline-offset-2 hover:underline"
+                >
+                  Continue authorization
+                  <svg viewBox="0 0 12 12" aria-hidden="true" className="h-3 w-3">
+                    <path
+                      d="M4.2 2.4h5.4v5.4M9.6 2.4 2.4 9.6"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </a>
+              )}
+            </div>
           )}
 
           {loading && connections.length === 0 ? (
