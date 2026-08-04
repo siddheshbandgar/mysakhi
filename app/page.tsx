@@ -118,7 +118,7 @@ export default function Home() {
       <section className="overflow-hidden pt-12 sm:pt-14">
         <AppMarquee />
         <p className="mt-8 px-5 text-center text-sm text-fg-subtle">
-          Works inside 17 apps today, 200+ more through Composio
+          The apps you use every day — and 200+ more.
         </p>
       </section>
 
