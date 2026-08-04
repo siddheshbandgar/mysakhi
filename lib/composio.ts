@@ -43,6 +43,7 @@ export const TOOLKITS = [
   'youtube',
   'jira',
   'google_search_console', // SEO: Search Console queries, sitemaps, URL inspect
+  'splitwise',
   'composio_search', // web search, no auth needed
   // Not included: twitter, metaads — Composio has no managed OAuth for
   // either, so connecting requires registering your own developer app
