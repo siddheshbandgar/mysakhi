@@ -22,6 +22,7 @@ const WIRED = [
   { slug: "youtube", name: "YouTube" },
   { slug: "jira", name: "Jira" },
   { slug: "google_search_console", name: "Search Console" },
+  { slug: "splitwise", name: "Splitwise" },
 ];
 
 /**

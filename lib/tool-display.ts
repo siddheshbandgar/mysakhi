@@ -25,6 +25,7 @@ const APP_NAMES: Record<string, string> = {
   linkedin: 'LinkedIn',
   youtube: 'YouTube',
   jira: 'Jira',
+  splitwise: 'Splitwise',
   composio_search: 'Web Search',
 };
 
