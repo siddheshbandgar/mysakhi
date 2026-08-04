@@ -48,7 +48,11 @@ export function ConnectionsPanel({
   }, [authHeaders]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      setPendingAuthUrl(null);
+      setError(null);
+      return;
+    }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- refresh sets state after fetch
     refresh();
   }, [open, refresh]);
