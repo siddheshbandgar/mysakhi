@@ -220,7 +220,7 @@ export function ClickCompare() {
   return (
     <div ref={ref}>
       {/* Pick your errand */}
-      <div className="flex flex-wrap justify-center gap-2">
+      <div className="flex flex-wrap justify-center gap-2.5">
         {TASKS.map((t, i) => (
           <button
             key={t.id}
@@ -229,7 +229,7 @@ export function ClickCompare() {
               setPinned(true);
               setIdx(i);
             }}
-            className={`flex items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-3.5 text-xs transition-colors ${
+            className={`flex items-center gap-2.5 rounded-xl border py-2 pl-2 pr-4 text-sm transition-colors ${
               i === idx
                 ? "border-[var(--accent-line)] bg-[var(--accent-wash)] text-fg"
                 : "border-line text-fg-muted hover:border-line-strong hover:text-fg"
@@ -241,7 +241,7 @@ export function ClickCompare() {
                   key={a.slug}
                   slug={a.slug}
                   name={a.name}
-                  className="h-5 w-5"
+                  className="h-6 w-6"
                   pad="p-[3px]"
                 />
               ))}
@@ -251,82 +251,77 @@ export function ClickCompare() {
         ))}
       </div>
 
-      <div className="mt-9 grid gap-4 lg:grid-cols-2">
+      <div className="mt-10 grid gap-5 lg:grid-cols-2">
         {/* -------------------------------------------------- the long way */}
-        <div className="rounded-2xl border border-line bg-raised p-5 sm:p-6">
-          <p className="text-2xs uppercase tracking-[0.14em] text-fg-faint">
-            On your own
-          </p>
+        <div className="rounded-2xl border border-line bg-raised p-6 sm:p-7">
+          <p className="text-sm font-medium text-fg-subtle">On your own</p>
 
-          <p className="mt-4 flex items-baseline gap-2">
-            <span className="font-display text-5xl font-medium tabular-nums text-fg">
+          <p className="mt-5 flex items-baseline gap-2.5">
+            <span className="font-display text-5xl font-semibold tabular-nums text-fg">
               {task.clicks}
             </span>
-            <span className="text-sm text-fg-muted">clicks</span>
+            <span className="text-base text-fg-muted">clicks</span>
           </p>
 
-          {/* One square per click. The tedium is the argument. */}
-          <div className="mt-5 flex flex-wrap gap-[5px]">
+          <div className="mt-6 flex flex-wrap gap-1.5">
             {Array.from({ length: task.clicks }, (_, i) => (
               <span
                 key={i}
-                className={`h-2.5 w-2.5 rounded-[3px] transition-colors duration-200 ${
+                className={`h-3 w-3 rounded-[4px] transition-colors duration-200 ${
                   i < filled ? "bg-fg-subtle" : "bg-overlay"
                 }`}
               />
             ))}
           </div>
 
-          <p className="mt-5 min-h-[1.25rem] text-sm text-fg-muted">
+          <p className="mt-6 min-h-[1.5rem] text-base text-fg-muted">
             {task.steps[stepIdx]}
             <span className="text-fg-faint">…</span>
           </p>
 
-          <p className="mt-5 border-t border-line pt-4 text-2xs text-fg-faint">
+          <p className="mt-6 border-t border-line pt-5 text-sm text-fg-subtle">
             about {task.minutes}, and you have to be there for all of it
           </p>
         </div>
 
         {/* ------------------------------------------------- the short way */}
-        <div className="relative overflow-hidden rounded-2xl border border-[var(--accent-line)] bg-raised p-5 sm:p-6">
+        <div className="relative overflow-hidden rounded-2xl border border-[var(--accent-line)] bg-raised p-6 sm:p-7">
           <div
             className="pointer-events-none absolute inset-0 bg-[var(--accent-wash)]"
             aria-hidden="true"
           />
           <div className="relative">
-            <p className="text-2xs uppercase tracking-[0.14em] text-accent">
-              With MySakhi
-            </p>
+            <p className="text-sm font-medium text-accent">With MySakhi</p>
 
-            <p className="mt-4 flex items-baseline gap-2">
-              <span className="font-display text-5xl font-medium tabular-nums text-fg">
+            <p className="mt-5 flex items-baseline gap-2.5">
+              <span className="font-display text-5xl font-semibold tabular-nums text-fg">
                 1
               </span>
-              <span className="text-sm text-fg-muted">
+              <span className="text-base text-fg-muted">
                 sentence, then one click to approve
               </span>
             </p>
 
-            <div className="mt-5 flex items-center gap-[5px]">
-              <span className="h-2.5 w-2.5 rounded-[3px] bg-accent" />
+            <div className="mt-6 flex items-center gap-1.5">
+              <span className="h-3 w-3 rounded-[4px] bg-accent" />
               <span
-                className={`h-2.5 w-2.5 rounded-[3px] transition-colors duration-300 ${
+                className={`h-3 w-3 rounded-[4px] transition-colors duration-300 ${
                   answered ? "bg-accent" : "bg-overlay"
                 }`}
               />
             </div>
 
-            <p className="mt-5 min-h-[1.25rem] text-sm leading-relaxed text-fg">
+            <p className="mt-6 min-h-[1.5rem] text-base leading-relaxed text-fg">
               &ldquo;{task.prompt}&rdquo;
             </p>
 
-            <p className="mt-5 flex items-center gap-2 border-t border-[var(--accent-line)] pt-4 text-2xs text-fg-muted">
+            <p className="mt-6 flex items-center gap-2.5 border-t border-[var(--accent-line)] pt-5 text-sm text-fg-muted">
               <span
                 className={`transition-opacity duration-300 ${
                   answered ? "opacity-100" : "opacity-0"
                 }`}
               >
-                <Check className="h-3 w-3 text-accent" />
+                <Check className="h-3.5 w-3.5 text-accent" />
               </span>
               done in {task.seconds}, and you were somewhere else
             </p>

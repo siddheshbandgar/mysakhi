@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { AppMarquee } from "@/components/landing/app-marquee";
 import { ClickCompare } from "@/components/landing/click-compare";
+import { HeroIntro } from "@/components/landing/hero-intro";
 import { HeroStage } from "@/components/landing/hero-stage";
 import { Arrow, CallToAction, Mark } from "@/components/landing/parts";
 
 /**
  * Three claims, and a glyph for each drawn from the product's own UI
  * rather than from an icon set: the tool chip, the run log, the thread.
- * Each one is a small picture of the thing it is claiming.
  */
 const PROMISES = [
   { icon: ChipGlyph, text: "Does it, doesn't describe it" },
@@ -15,10 +15,9 @@ const PROMISES = [
   { icon: ThreadGlyph, text: "Picks up where you left off" },
 ];
 
-/** A finished tool chip. */
 function ChipGlyph() {
   return (
-    <svg viewBox="0 0 18 18" aria-hidden="true" className="h-[18px] w-[18px]">
+    <svg viewBox="0 0 18 18" aria-hidden="true" className="h-5 w-5">
       <rect
         x="1.4"
         y="4.3"
@@ -41,10 +40,9 @@ function ChipGlyph() {
   );
 }
 
-/** A run log: each call, in order, with the live one on top. */
 function LogGlyph() {
   return (
-    <svg viewBox="0 0 18 18" aria-hidden="true" className="h-[18px] w-[18px]">
+    <svg viewBox="0 0 18 18" aria-hidden="true" className="h-5 w-5">
       <rect x="1.6" y="3" width="3.2" height="3.2" rx="1.1" fill="var(--color-accent)" />
       <rect x="1.6" y="7.4" width="3.2" height="3.2" rx="1.1" fill="currentColor" />
       <rect x="1.6" y="11.8" width="3.2" height="3.2" rx="1.1" fill="currentColor" />
@@ -57,10 +55,9 @@ function LogGlyph() {
   );
 }
 
-/** A thread that turns a corner and carries on. */
 function ThreadGlyph() {
   return (
-    <svg viewBox="0 0 18 18" aria-hidden="true" className="h-[18px] w-[18px]">
+    <svg viewBox="0 0 18 18" aria-hidden="true" className="h-5 w-5">
       <path
         d="M4 5v5.1a3.2 3.2 0 0 0 3.2 3.2h5.5"
         fill="none"
@@ -80,76 +77,47 @@ export default function Home() {
       {/* ---------------------------------------------------------- hero */}
       <section className="relative isolate overflow-hidden">
         <div className="atmosphere" aria-hidden="true" />
-        <div className="aurora" aria-hidden="true" />
+        <div className="hero-mist" aria-hidden="true">
+          <span className="hero-orb hero-orb-a" />
+          <span className="hero-orb hero-orb-b" />
+          <span className="hero-orb hero-orb-c" />
+        </div>
         <div className="horizon bottom-0" aria-hidden="true" />
 
-        <div className="relative z-10 mx-auto max-w-[1080px] px-5 sm:px-8">
-          <header className="flex h-16 items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <Mark />
-              <span className="text-sm font-semibold tracking-tight">
+        <div className="relative z-10 mx-auto max-w-[1120px] px-5 sm:px-8">
+          <header className="hero-fade flex h-[4.25rem] items-center justify-between">
+            <Link
+              href="/"
+              className="flex items-center gap-2.5 text-fg transition-opacity hover:opacity-80"
+            >
+              <Mark className="h-6 w-6" />
+              <span className="font-display text-base font-semibold tracking-tight">
                 MySakhi
               </span>
-            </div>
+            </Link>
             <Link
               href="/chat"
-              className="group flex items-center gap-1.5 text-sm text-fg-muted transition-colors hover:text-fg"
+              className="group flex items-center gap-2 text-base text-fg-muted transition-colors hover:text-fg"
             >
               Open workspace
               <span className="transition-transform duration-200 ease-swift group-hover:translate-x-0.5">
-                <Arrow />
+                <Arrow className="h-3.5 w-3.5" />
               </span>
             </Link>
           </header>
 
-          <div className="mx-auto max-w-3xl pb-14 pt-20 text-center sm:pt-28">
-            {/* One line at every width: the size gives way, never the
-                line break. Floors at 30px, caps at the 6xl step. */}
-            <h1
-              className="rise font-display font-medium leading-[1.04] tracking-[-0.028em] whitespace-nowrap"
-              style={{
-                animationDelay: "60ms",
-                fontSize: "clamp(1.875rem, 7.2vw, 3.875rem)",
-              }}
-            >
-              Get ahead. Just ask.
-            </h1>
-
-            <p
-              className="rise mx-auto mt-6 max-w-md text-md leading-relaxed text-fg-muted"
-              style={{ animationDelay: "140ms" }}
-            >
-              A friend who lives inside your apps and actually does the thing.
-            </p>
-
-            <div
-              className="rise mt-8 flex flex-wrap items-center justify-center gap-3"
-              style={{ animationDelay: "220ms" }}
-            >
-              <CallToAction href="/chat">Start a conversation</CallToAction>
-              <a
-                href="#clicks"
-                className="rounded-lg border border-line-strong px-5 py-3 text-sm font-medium text-fg-muted transition-colors hover:bg-raised hover:text-fg"
-              >
-                Count the clicks
-              </a>
-            </div>
-          </div>
+          <HeroIntro />
         </div>
 
-        {/* The demo runs itself, forever. It is the whole pitch. */}
-        <div
-          className="rise relative z-10 px-5 pb-24 sm:px-8 sm:pb-32"
-          style={{ animationDelay: "300ms" }}
-        >
+        <div className="stage-land relative z-10 px-5 pb-20 sm:px-8 sm:pb-28">
           <HeroStage />
         </div>
       </section>
 
       {/* -------------------------------------------------- works inside */}
-      <section className="overflow-hidden pt-14 sm:pt-16">
+      <section className="overflow-hidden pt-12 sm:pt-14">
         <AppMarquee />
-        <p className="mt-7 px-5 text-center text-2xs text-fg-faint">
+        <p className="mt-8 px-5 text-center text-sm text-fg-subtle">
           The apps you use every day — and 200+ more.
         </p>
       </section>
@@ -157,33 +125,33 @@ export default function Home() {
       {/* ------------------------------------------------ count the clicks */}
       <section
         id="clicks"
-        className="mx-auto max-w-[1080px] scroll-mt-10 px-5 pt-24 sm:px-8 sm:pt-32"
+        className="mx-auto max-w-[1120px] scroll-mt-10 px-5 pt-24 sm:px-8 sm:pt-32"
       >
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl font-medium tracking-[-0.02em] text-balance sm:text-4xl">
+          <h2 className="font-display text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
             Count the clicks.
           </h2>
-          <p className="mt-4 text-md text-fg-muted">
+          <p className="mt-4 text-lg text-fg-muted">
             Same errand, both ways.
           </p>
         </div>
 
-        <div className="mt-11">
+        <div className="mt-12">
           <ClickCompare />
         </div>
       </section>
 
       {/* -------------------------------------------------------- promises */}
-      <section className="mx-auto max-w-[1080px] px-5 pt-24 sm:px-8 sm:pt-32">
-        <ul className="grid gap-6 border-t border-line pt-8 sm:grid-cols-3">
+      <section className="mx-auto max-w-[1120px] px-5 pt-24 sm:px-8 sm:pt-32">
+        <ul className="grid gap-8 border-t border-line pt-10 sm:grid-cols-3 sm:gap-6">
           {PROMISES.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-center gap-3">
-              {/* currentColor is the quiet half of each glyph; the accent
-                  half is set explicitly inside. */}
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-line bg-raised text-fg-subtle">
+            <li key={text} className="flex items-start gap-3.5">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-raised text-fg-subtle">
                 <Icon />
               </span>
-              <span className="text-sm text-fg-muted">{text}</span>
+              <span className="pt-1.5 text-base leading-snug text-fg-muted">
+                {text}
+              </span>
             </li>
           ))}
         </ul>
@@ -191,21 +159,23 @@ export default function Home() {
 
       {/* ---------------------------------------------------- closing note */}
       <section className="relative isolate mt-24 overflow-hidden border-t border-line sm:mt-32">
-        <div className="atmosphere" aria-hidden="true" />
-        <div className="relative z-10 mx-auto max-w-[1080px] px-5 py-20 text-center sm:px-8 sm:py-24">
-          <h2 className="font-display text-3xl font-medium tracking-[-0.02em] text-balance sm:text-4xl">
+        <div className="atmosphere soft" aria-hidden="true" />
+        <div className="relative z-10 mx-auto max-w-[1120px] px-5 py-20 text-center sm:px-8 sm:py-24">
+          <h2 className="font-display text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
             Hand something over.
           </h2>
-          <CallToAction href="/chat" className="mt-8">
+          <CallToAction href="/chat" className="mt-9">
             Start a conversation
           </CallToAction>
         </div>
       </section>
 
-      <footer className="mx-auto max-w-[1080px] px-5 pb-10 sm:px-8">
-        <div className="flex items-center gap-2 border-t border-line pt-6">
-          <Mark className="h-4 w-4 text-fg-subtle" />
-          <span className="text-xs text-fg-subtle">MySakhi</span>
+      <footer className="mx-auto max-w-[1120px] px-5 pb-12 sm:px-8">
+        <div className="flex items-center gap-2.5 border-t border-line pt-8">
+          <Mark className="h-5 w-5 text-fg-subtle" />
+          <span className="font-display text-sm font-medium text-fg-subtle">
+            MySakhi
+          </span>
         </div>
       </footer>
     </div>

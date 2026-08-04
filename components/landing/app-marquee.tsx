@@ -34,9 +34,9 @@ export function AppMarquee() {
     // The trailing margin, rather than a gap on the track, is what makes the
     // loop seamless: each copy of the row then measures exactly half the
     // track, so translating -50% lands on an identical frame.
-    <span key={slug} className="mr-11 flex shrink-0 items-center gap-2.5">
-      <AppLogo slug={slug} name={name} className="h-7 w-7" pad="p-1" />
-      <span className="whitespace-nowrap text-sm text-fg-subtle">{name}</span>
+    <span key={slug} className="mr-12 flex shrink-0 items-center gap-3">
+      <AppLogo slug={slug} name={name} className="h-8 w-8" pad="p-1.5" />
+      <span className="whitespace-nowrap text-base text-fg-subtle">{name}</span>
     </span>
   ));
 

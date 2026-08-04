@@ -62,13 +62,13 @@ function ThemeToggle() {
       }}
       aria-label="Toggle light and dark theme"
       title="Toggle light and dark theme"
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-raised hover:text-fg"
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-fg-muted transition-colors hover:bg-raised hover:text-fg"
     >
       {/* Shown in dark → switches to light */}
       <svg
         viewBox="0 0 16 16"
         aria-hidden="true"
-        className="when-dark h-4 w-4"
+        className="when-dark h-[18px] w-[18px]"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.3"
@@ -81,7 +81,7 @@ function ThemeToggle() {
       <svg
         viewBox="0 0 16 16"
         aria-hidden="true"
-        className="when-light h-4 w-4"
+        className="when-light h-[18px] w-[18px]"
         fill="none"
         stroke="currentColor"
         strokeWidth="1.3"
@@ -98,11 +98,11 @@ function ThemeToggle() {
 function AppMark({ slug, name }: { slug: string; name: string }) {
   const url = logoUrl(slug);
   const [failed, setFailed] = useState(false);
-  const base = 'h-5 w-5 shrink-0 rounded-[5px] ring-1 ring-line';
+  const base = 'h-6 w-6 shrink-0 rounded-lg ring-1 ring-line';
   if (!url || failed) {
     return (
       <span
-        className={`${base} flex items-center justify-center bg-overlay text-[9px] font-semibold uppercase text-fg-muted`}
+        className={`${base} flex items-center justify-center bg-overlay text-xs font-semibold uppercase text-fg-muted`}
       >
         {name.charAt(0)}
       </span>
@@ -134,22 +134,22 @@ export default function ChatPage() {
     return (
       <Shell>
         <div>
-          <Mark className="h-8 w-8 text-fg" />
-          <h1 className="mt-7 font-display text-3xl font-medium tracking-[-0.015em] text-fg">
+          <Mark className="h-9 w-9 text-fg" />
+          <h1 className="mt-8 font-display text-3xl font-semibold tracking-[-0.02em] text-fg">
             Sign in to continue
           </h1>
-          <p className="mt-2 text-base leading-6 text-fg-muted">
+          <p className="mt-3 text-lg leading-7 text-fg-muted">
             MySakhi works across your connected apps, so it needs to know who
             you are before it takes any action.
           </p>
           <button
             onClick={() => signInWithGoogle()}
-            className="mt-7 flex w-full items-center justify-center gap-2.5 rounded-lg bg-solid px-4 py-2.5 text-sm font-semibold text-on-solid transition-colors hover:bg-solid-hover"
+            className="mt-8 flex w-full items-center justify-center gap-2.5 rounded-xl bg-solid px-4 py-3.5 text-base font-semibold text-on-solid transition-colors hover:bg-solid-hover"
           >
             <GoogleGlyph />
             Continue with Google
           </button>
-          <p className="mt-4 text-xs leading-5 text-fg-faint">
+          <p className="mt-4 text-sm leading-6 text-fg-subtle">
             You stay in control. Every action is shown to you as it happens.
           </p>
         </div>
@@ -189,7 +189,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <div className="absolute right-4 top-4 z-10">
         <ThemeToggle />
       </div>
-      <div className="relative z-10 w-full max-w-[380px]">{children}</div>
+      <div className="relative z-10 w-full max-w-[400px]">{children}</div>
     </div>
   );
 }
@@ -203,8 +203,12 @@ function ChatApp() {
   const [input, setInput] = useState('');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [connectionsOpen, setConnectionsOpen] = useState(false);
+  // Keyboard tip: always on a fresh chat; otherwise only sometimes when
+  // switching threads — never as permanent chrome under the composer.
+  const [showSendHint, setShowSendHint] = useState(true);
   const titledRef = useRef<Set<string>>(new Set());
   const bottomRef = useRef<HTMLDivElement>(null);
+  const hintChatIdRef = useRef<string | null>(null);
 
   const authHeaders = useCallback(async (): Promise<Record<string, string>> => {
     const token = await getToken();
@@ -242,6 +246,13 @@ function ChatApp() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
+  // Decide the send-hint once per chat thread (not on every render).
+  useEffect(() => {
+    if (hintChatIdRef.current === chatId) return;
+    hintChatIdRef.current = chatId;
+    setShowSendHint(messages.length === 0 || Math.random() < 0.28);
+  }, [chatId, messages.length]);
+
   // Auto-title after the first completed exchange.
   useEffect(() => {
     if (status !== 'ready' || messages.length < 2) return;
@@ -270,6 +281,7 @@ function ChatApp() {
     setChatId(generateId());
     setInitialMessages([]);
     setMessages([]);
+    setShowSendHint(true);
     setMobileSidebarOpen(false);
   };
 
@@ -302,6 +314,7 @@ function ChatApp() {
     if (!trimmed || status === 'streaming' || status === 'submitted') return;
     sendMessage({ text: trimmed }, { body: { model, chatId } });
     setInput('');
+    setShowSendHint(false);
     // A brand-new chat shows up in the sidebar once saved server-side.
     setTimeout(refreshChats, 2000);
   };
@@ -340,14 +353,14 @@ function ChatApp() {
           bottom of the column, so the composer sits in the warm part. */}
       <main className="relative isolate flex min-w-0 flex-1 flex-col">
         <div className="atmosphere soft" aria-hidden="true" />
-        <header className="relative z-10 flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line px-3 sm:px-5">
-          <div className="flex min-w-0 items-center gap-1.5">
+        <header className="relative z-10 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line px-3 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2">
             <button
               onClick={() => setMobileSidebarOpen(true)}
               aria-label="Open navigation"
-              className="-ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-fg-muted transition-colors hover:bg-raised hover:text-fg md:hidden"
+              className="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-fg-muted transition-colors hover:bg-raised hover:text-fg md:hidden"
             >
-              <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4">
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="h-[18px] w-[18px]">
                 <path
                   d="M2.6 4.5h10.8M2.6 8h10.8M2.6 11.5h10.8"
                   fill="none"
@@ -357,43 +370,43 @@ function ChatApp() {
                 />
               </svg>
             </button>
-            <h1 className="truncate text-sm font-medium text-fg-muted">
+            <h1 className="truncate text-base font-medium text-fg">
               {chats.find(c => c.id === chatId)?.title ?? 'New chat'}
             </h1>
           </div>
-          <div className="flex shrink-0 items-center gap-0.5">
+          <div className="flex shrink-0 items-center gap-1">
             <ThemeToggle />
             <ModelPicker value={model} onChange={setModel} />
           </div>
         </header>
 
         <div className="relative z-10 flex-1 overflow-y-auto">
-          <div className="mx-auto flex w-full max-w-[720px] flex-col gap-7 px-4 py-8 sm:px-6">
+          <div className="mx-auto flex w-full max-w-[760px] flex-col gap-8 px-4 py-9 sm:px-6">
             {messages.length === 0 && (
-              <div className="rise mt-6 text-center sm:mt-[5vh]">
-                <Mark className="mx-auto h-9 w-9 text-fg" />
-                <h2 className="mt-7 font-display text-3xl font-medium tracking-[-0.02em] text-fg sm:text-5xl">
+              <div className="rise mt-4 text-center sm:mt-[4vh]">
+                <Mark className="mx-auto h-10 w-10 text-fg" />
+                <h2 className="mt-8 font-display text-3xl font-semibold tracking-[-0.025em] text-fg sm:text-5xl">
                   What needs doing?
                 </h2>
-                <p className="mx-auto mt-4 max-w-md text-md leading-relaxed text-fg-muted">
+                <p className="mx-auto mt-5 max-w-lg text-lg leading-relaxed text-fg-muted">
                   Ask the way you&apos;d ask a friend. I&apos;ll go and do it
                   across your apps, and show you every step on the way.
                 </p>
 
-                <ul className="mx-auto mt-9 max-w-xl space-y-2 text-left">
+                <ul className="mx-auto mt-10 max-w-xl space-y-2.5 text-left">
                   {SUGGESTIONS.map(s => (
                     <li key={s.text}>
                       <button
                         onClick={() => submit(s.text)}
                         aria-label={s.text}
-                        className="group flex w-full items-center gap-3 rounded-xl border border-line bg-raised px-3.5 py-3 text-left transition-colors hover:border-line-strong hover:bg-overlay"
+                        className="group flex w-full items-center gap-3.5 rounded-2xl border border-line bg-raised px-4 py-3.5 text-left transition-colors hover:border-line-strong hover:bg-overlay"
                       >
                         <AppMark slug={s.app} name={s.hint} />
                         <span className="min-w-0 flex-1">
-                          <span className="block text-sm leading-5 text-fg-muted transition-colors group-hover:text-fg">
+                          <span className="block text-base leading-6 text-fg-muted transition-colors group-hover:text-fg">
                             &ldquo;{s.text}&rdquo;
                           </span>
-                          <span className="mt-1 block text-2xs uppercase tracking-[0.12em] text-fg-faint">
+                          <span className="mt-1 block text-sm text-fg-subtle">
                             {s.hint}
                           </span>
                         </span>
@@ -401,7 +414,7 @@ function ChatApp() {
                           aria-hidden="true"
                           className="shrink-0 text-fg-faint opacity-0 transition-all duration-200 ease-swift group-hover:translate-x-0.5 group-hover:opacity-100"
                         >
-                          <svg viewBox="0 0 12 12" className="h-3 w-3">
+                          <svg viewBox="0 0 12 12" className="h-3.5 w-3.5">
                             <path
                               d="M2.6 6h6.8M6.6 3.2 9.4 6l-2.8 2.8"
                               fill="none"
@@ -424,21 +437,21 @@ function ChatApp() {
             ))}
 
             {awaitingFirstToken && (
-              <div className="rise flex items-center gap-3.5">
+              <div className="rise flex items-center gap-4">
                 <span
                   aria-hidden="true"
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-line bg-raised text-fg-subtle"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line bg-raised text-fg-subtle"
                 >
-                  <Mark className="breathe h-[15px] w-[15px]" />
+                  <Mark className="breathe h-4 w-4" />
                 </span>
-                <span className="text-sm text-fg-subtle">Thinking…</span>
+                <span className="text-base text-fg-subtle">Thinking…</span>
               </div>
             )}
 
             {error && (
               <p
                 role="alert"
-                className="rounded-lg border border-[var(--danger-line)] bg-[var(--danger-wash)] px-3.5 py-2.5 text-sm leading-6 text-danger"
+                className="rounded-xl border border-[var(--danger-line)] bg-[var(--danger-wash)] px-4 py-3 text-base leading-7 text-danger"
               >
                 {error.message}
               </p>
@@ -447,21 +460,19 @@ function ChatApp() {
           </div>
         </div>
 
-        <footer className="relative z-10 shrink-0 px-4 pb-4 sm:px-6 sm:pb-5">
-          {/* Lets the transcript dissolve into the composer instead of
-              colliding with it. */}
+        <footer className="relative z-10 shrink-0 px-4 pb-5 sm:px-6 sm:pb-6">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 -top-8 h-8 bg-[linear-gradient(to_bottom,transparent,var(--color-canvas))]"
+            className="pointer-events-none absolute inset-x-0 -top-10 h-10 bg-[linear-gradient(to_bottom,transparent,var(--color-canvas))]"
           />
           <form
             onSubmit={e => {
               e.preventDefault();
               submit(input);
             }}
-            className="mx-auto w-full max-w-[720px]"
+            className="mx-auto w-full max-w-[760px]"
           >
-            <div className="rounded-2xl border border-line bg-raised transition-all duration-200 focus-within:border-line-strong focus-within:shadow-[0_0_0_3px_var(--focus-glow)]">
+            <div className="rounded-2xl border border-line bg-raised transition-colors duration-200 focus-within:border-accent">
               <textarea
                 value={input}
                 onChange={e => setInput(e.target.value)}
@@ -474,26 +485,30 @@ function ChatApp() {
                 rows={1}
                 placeholder="Ask Sakhi to do something…"
                 aria-label="Message Sakhi"
-                className="block max-h-44 min-h-[46px] w-full resize-none bg-transparent px-4 pb-1 pt-3.5 text-md leading-6 text-fg outline-none placeholder:text-fg-faint"
+                className="block max-h-48 min-h-[52px] w-full resize-none bg-transparent px-5 pb-1.5 pt-4 text-lg leading-7 text-fg outline-none placeholder:text-fg-faint"
               />
-              <div className="flex items-center justify-between gap-3 px-3 pb-2.5">
-                <p className="hidden select-none pl-1 text-2xs text-fg-faint sm:block">
-                  <kbd className="font-sans">Enter</kbd> to send ·{' '}
-                  <kbd className="font-sans">Shift</kbd> +{' '}
-                  <kbd className="font-sans">Enter</kbd> for a new line
-                </p>
+              <div className="flex items-center justify-between gap-3 px-3.5 pb-3">
+                {showSendHint ? (
+                  <p className="rise hidden min-w-0 select-none pl-1.5 text-sm text-fg-subtle sm:block">
+                    <kbd className="font-sans">Enter</kbd> to send ·{' '}
+                    <kbd className="font-sans">Shift</kbd> +{' '}
+                    <kbd className="font-sans">Enter</kbd> for a new line
+                  </p>
+                ) : (
+                  <span className="hidden sm:block" />
+                )}
                 <span className="sm:hidden" />
                 {busy ? (
                   <button
                     type="button"
                     onClick={() => stop()}
                     aria-label="Stop generating"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line-strong bg-canvas text-accent transition-colors hover:bg-overlay"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-canvas text-accent transition-colors hover:bg-overlay"
                   >
                     <svg
                       viewBox="0 0 16 16"
                       aria-hidden="true"
-                      className="h-3 w-3"
+                      className="h-3.5 w-3.5"
                     >
                       <rect
                         x="3.5"
@@ -510,7 +525,7 @@ function ChatApp() {
                     type="submit"
                     disabled={!input.trim()}
                     aria-label="Send message"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-solid text-on-solid transition-all duration-200 ease-swift hover:bg-solid-hover disabled:bg-overlay disabled:text-fg-faint"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-solid text-on-solid transition-colors duration-200 hover:bg-solid-hover disabled:bg-overlay disabled:text-fg-faint"
                   >
                     <svg
                       viewBox="0 0 16 16"
@@ -531,7 +546,7 @@ function ChatApp() {
               </div>
             </div>
           </form>
-          <p className="mx-auto mt-2.5 max-w-[720px] text-center text-2xs text-fg-faint">
+          <p className="mx-auto mt-3 max-w-[760px] text-center text-sm text-fg-subtle">
             Sakhi can make changes in your connected apps. Review important
             actions before they happen.
           </p>
