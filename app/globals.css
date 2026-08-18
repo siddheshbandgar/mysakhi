@@ -1401,6 +1401,22 @@ kbd {
   color: var(--code-fg);
 }
 
+.md .code-block {
+  font-size: var(--text-sm);
+}
+
+.md .code-block pre,
+.md .code-block code {
+  background: none;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+}
+
+.code-line-live {
+  background: var(--accent-wash);
+}
+
 .md table {
   width: 100%;
   border-collapse: collapse;

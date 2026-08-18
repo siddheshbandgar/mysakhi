@@ -1,13 +1,37 @@
 'use client';
 
 import type { UIMessage } from 'ai';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Mark } from '@/components/mark';
 import { ApprovalCard } from './approval-card';
 import { FollowUps, suggestFollowUps } from './follow-ups';
+import { SelectionActions } from './selection-actions';
 import { StreamingText } from './streaming-text';
+import { TaskRows } from './task-rows';
 import { ThinkingTrace } from './thinking-trace';
-import { ToolStatus } from './tool-status';
+
+type ToolPart = {
+  type: string;
+  toolName?: string;
+  state: string;
+  input?: unknown;
+  output?: unknown;
+  errorText?: string;
+};
+
+function isToolPart(part: { type: string }) {
+  return part.type === 'dynamic-tool' || part.type.startsWith('tool-');
+}
+
+function asTool(part: ToolPart) {
+  return {
+    toolName: part.toolName ?? part.type.replace(/^tool-/, ''),
+    state: part.state,
+    input: part.input,
+    output: part.output,
+    errorText: part.errorText,
+  };
+}
 
 function extractConnectUrls(output: unknown): string[] {
   const urls: string[] = [];
@@ -49,8 +73,8 @@ export function Message({
     -1,
   );
   const toolNames = message.parts.flatMap(part => {
-    if (part.type === 'dynamic-tool' || part.type.startsWith('tool-')) {
-      const toolPart = part as unknown as { toolName?: string; type: string };
+    if (isToolPart(part)) {
+      const toolPart = part as unknown as ToolPart;
       return [toolPart.toolName ?? toolPart.type.replace(/^tool-/, '')];
     }
     return [];
@@ -69,6 +93,54 @@ export function Message({
     );
   }
 
+  const nodes: ReactNode[] = [];
+  for (let i = 0; i < message.parts.length; i++) {
+    const part = message.parts[i];
+    if (part.type === 'text') {
+      nodes.push(
+        <StreamingText
+          key={i}
+          text={part.text}
+          streaming={streaming && i === lastTextIndex}
+        />,
+      );
+      continue;
+    }
+    if (part.type === 'reasoning') {
+      nodes.push(<ThinkingTrace key={i} text={part.text} />);
+      continue;
+    }
+    if (isToolPart(part)) {
+      const start = i;
+      const batch: ReturnType<typeof asTool>[] = [];
+      while (i < message.parts.length && isToolPart(message.parts[i])) {
+        batch.push(asTool(message.parts[i] as unknown as ToolPart));
+        i++;
+      }
+      i--;
+      const connectUrls = batch.flatMap(tool =>
+        tool.toolName.toUpperCase() === 'COMPOSIO_MANAGE_CONNECTIONS' &&
+        tool.state === 'output-available'
+          ? extractConnectUrls(tool.output)
+          : [],
+      );
+      nodes.push(
+        <div key={start} className="space-y-2">
+          <TaskRows parts={batch} />
+          {connectUrls.map(url => (
+            <ApprovalCard
+              key={url}
+              title="Connect this app before I can continue."
+              body="Sakhi will only use what you authorise, and every step stays visible."
+              confirmLabel="Connect app"
+              href={url}
+            />
+          ))}
+        </div>,
+      );
+    }
+  }
+
   return (
     <div
       className="group/message"
@@ -80,56 +152,9 @@ export function Message({
           Sakhi
         </span>
       </div>
-      <div className="min-w-0 space-y-3">
-        {message.parts.map((part, i) => {
-          if (part.type === 'text') {
-            return (
-              <StreamingText
-                key={i}
-                text={part.text}
-                streaming={streaming && i === lastTextIndex}
-              />
-            );
-          }
-          if (part.type === 'reasoning') {
-            return <ThinkingTrace key={i} text={part.text} />;
-          }
-          const isToolPart =
-            part.type === 'dynamic-tool' || part.type.startsWith('tool-');
-          if (isToolPart) {
-            const toolPart = part as unknown as {
-              type: string;
-              toolName?: string;
-              state: string;
-              input?: unknown;
-              output?: unknown;
-              errorText?: string;
-            };
-            const toolName =
-              toolPart.toolName ?? toolPart.type.replace(/^tool-/, '');
-            const connectUrls =
-              toolName.toUpperCase() === 'COMPOSIO_MANAGE_CONNECTIONS' &&
-              toolPart.state === 'output-available'
-                ? extractConnectUrls(toolPart.output)
-                : [];
-            return (
-              <div key={i} className="space-y-2">
-                <ToolStatus part={{ ...toolPart, toolName }} />
-                {connectUrls.map(url => (
-                  <ApprovalCard
-                    key={url}
-                    title="Connect this app before I can continue."
-                    body="Sakhi will only use what you authorise, and every step stays visible."
-                    confirmLabel="Connect app"
-                    href={url}
-                  />
-                ))}
-              </div>
-            );
-          }
-          return null;
-        })}
-      </div>
+      <SelectionActions enabled={!streaming} onAction={onFollowUp}>
+        <div className="min-w-0 space-y-3">{nodes}</div>
+      </SelectionActions>
       {!streaming && allText && (
         <div className="mt-2 flex h-7 items-center gap-0.5 opacity-0 transition-opacity group-hover/message:opacity-100 focus-within:opacity-100">
           <button
