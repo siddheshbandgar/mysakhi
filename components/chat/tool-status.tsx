@@ -23,48 +23,29 @@ type ToolPartLike = {
 function AppLogo({ slug, name }: { slug: string; name: string }) {
   const url = logoUrl(slug);
   const [failed, setFailed] = useState(false);
-  const ring = 'h-4 w-4 shrink-0 rounded-[5px] ring-1 ring-line';
+  const ring =
+    'h-3.5 w-3.5 shrink-0 rounded-[4px] ring-1 ring-line bg-raised object-contain';
   if (!url || failed) {
     return (
       <span
-        className={`${ring} flex items-center justify-center bg-overlay text-[10px] font-semibold uppercase text-fg-muted`}
+        className={`${ring} flex items-center justify-center text-[9px] font-semibold uppercase text-fg-muted`}
       >
         {name.charAt(0)}
       </span>
     );
   }
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- remote CDN logos, next/image needs domain config
+    // eslint-disable-next-line @next/next/no-img-element -- remote CDN logos
     <img
       src={url}
       alt={name}
-      className={`${ring} object-contain`}
+      className={ring}
       onError={() => setFailed(true)}
     />
   );
 }
 
-function Chevron({ open }: { open: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 12 12"
-      aria-hidden="true"
-      className={`h-3 w-3 shrink-0 text-fg-faint transition-transform duration-200 ease-swift ${
-        open ? 'rotate-180' : ''
-      }`}
-    >
-      <path
-        d="M3 4.75 6 7.75l3-3"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
+/** Compact tool chip — Beautiful UI Tool Chips density. */
 export function ToolStatus({ part }: { part: ToolPartLike }) {
   const [open, setOpen] = useState(false);
   const display = toolDisplay(part.toolName);
@@ -72,100 +53,91 @@ export function ToolStatus({ part }: { part: ToolPartLike }) {
     part.state === 'input-streaming' || part.state === 'input-available';
   const errored = part.state === 'output-error';
 
-  // For the generic execute meta-tool, try to surface the real app(s).
   let apps = [display.appSlug];
   let label = running ? display.loading : display.done;
+  let chip = display.appName;
   if (part.toolName.toUpperCase() === 'COMPOSIO_MULTI_EXECUTE_TOOL') {
     const found = appsFromExecuteInput(part.input);
     if (found.length > 0) {
       apps = found;
-      const names = found.map(s => toolDisplay(s + '_X').appName).join(', ');
-      label = running ? `Working with ${names}` : `Used ${names}`;
+      chip = found.map(s => toolDisplay(`${s}_X`).appName).join(', ');
+      label = running ? 'Working' : 'Used';
     }
   }
-  if (errored) label = `Failed: ${display.appName}`;
-
-  const tone = errored
-    ? 'border-[var(--danger-line)] bg-[var(--danger-wash)] hover:bg-[var(--danger-wash-hover)]'
-    : running
-      ? 'border-[var(--accent-line)] bg-[var(--accent-wash)]'
-      : 'border-line bg-raised hover:border-line-strong hover:bg-overlay';
+  if (errored) {
+    label = 'Failed';
+    chip = display.appName;
+  }
 
   return (
-    <div className="rise">
+    <div className="rise" style={{ animation: 'fade-up 300ms var(--ease-swift) both' }}>
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
-        aria-label={`${label} — show raw tool call`}
-        className={`flex max-w-full items-center gap-2.5 rounded-xl border py-2 pl-2.5 pr-3 text-sm transition-colors duration-200 ${tone}`}
+        aria-label={`${label} ${chip}`}
+        className="group/row -mx-[3px] flex h-7 w-[calc(100%+6px)] min-w-0 max-w-xl items-center gap-2 rounded-lg px-[3px] text-left transition-colors duration-100 hover:bg-[var(--row-hover)]"
       >
-        <span className="flex shrink-0 -space-x-1">
-          {apps.map(slug => (
-            <AppLogo
-              key={slug}
-              slug={slug}
-              name={toolDisplay(slug + '_X').appName}
-            />
-          ))}
+        <span className="relative flex size-4 shrink-0 items-center justify-center">
+          <span className="flex -space-x-1">
+            {apps.slice(0, 3).map(slug => (
+              <AppLogo
+                key={slug}
+                slug={slug}
+                name={toolDisplay(`${slug}_X`).appName}
+              />
+            ))}
+          </span>
         </span>
 
         <span
-          className={`truncate ${
-            errored
-              ? 'text-danger'
-              : running
-                ? 'sweep font-medium'
-                : 'text-fg-muted'
+          className={`shrink-0 text-[12.5px] font-medium ${
+            errored ? 'text-danger' : 'text-fg'
           }`}
         >
           {label}
         </span>
 
-        {running ? (
+        <span
+          className={`min-w-0 truncate rounded-md px-1.5 py-0.5 text-[12px] ${
+            running
+              ? 'bg-[var(--accent-wash)] text-accent'
+              : errored
+                ? 'bg-[var(--danger-wash)] text-danger'
+                : 'bg-overlay text-fg-muted'
+          }`}
+        >
+          {chip}
+        </span>
+
+        {running && (
           <span
             aria-hidden="true"
-            className="breathe h-[5px] w-[5px] shrink-0 rounded-full bg-accent"
+            className="breathe ml-auto h-[5px] w-[5px] shrink-0 rounded-full bg-accent"
           />
-        ) : errored ? (
-          <svg
-            viewBox="0 0 12 12"
-            aria-hidden="true"
-            className="h-3 w-3 shrink-0 text-danger"
-          >
-            <path
-              d="M6 3.2v3.1M6 8.6h.01"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-            />
-          </svg>
-        ) : (
-          <svg
-            viewBox="0 0 12 12"
-            aria-hidden="true"
-            className="h-3 w-3 shrink-0 text-fg-faint"
-          >
-            <path
-              d="M2.6 6.3 4.9 8.6 9.4 4"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
         )}
 
-        <span className="ml-0.5 border-l border-line-strong pl-1.5">
-          <Chevron open={open} />
-        </span>
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className={`shrink-0 text-fg-faint transition-transform duration-200 ${
+            running ? '' : 'ml-auto opacity-0 group-hover/row:opacity-100'
+          } ${open ? 'rotate-0 opacity-100' : '-rotate-90'}`}
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
       </button>
 
       {open && (
-        <div className="rise mt-1.5 overflow-hidden rounded-lg border border-line bg-panel">
-          <div className="max-h-72 overflow-auto">
+        <div className="rise mt-1 overflow-hidden rounded-[10px] border border-line bg-panel shadow-[var(--shadow-hairline)]">
+          <div className="max-h-64 overflow-auto">
             <Section title={part.toolName} kicker="input">
               {JSON.stringify(part.input, null, 2)}
             </Section>
@@ -175,7 +147,7 @@ export function ToolStatus({ part }: { part: ToolPartLike }) {
               </Section>
             )}
             {part.errorText && (
-              <div className="border-t border-line px-3 py-2.5 text-xs text-danger">
+              <div className="border-t border-line px-3 py-2 text-[12px] text-danger">
                 {part.errorText}
               </div>
             )}
@@ -197,15 +169,15 @@ function Section({
 }) {
   return (
     <div className="border-b border-line last:border-b-0">
-      <div className="flex items-baseline gap-2 border-b border-line bg-[var(--section-head)] px-3.5 py-2">
-        <span className="truncate font-mono text-xs text-fg-subtle">
+      <div className="flex items-baseline gap-2 border-b border-line bg-[var(--section-head)] px-3 py-1.5">
+        <span className="truncate font-mono text-[11px] text-fg-subtle">
           {title}
         </span>
-        <span className="ml-auto shrink-0 text-xs text-fg-faint">
+        <span className="ml-auto shrink-0 text-[11px] text-fg-faint">
           {kicker}
         </span>
       </div>
-      <pre className="payload px-3.5 py-3">{children}</pre>
+      <pre className="payload px-3 py-2.5 text-[11.5px]">{children}</pre>
     </div>
   );
 }

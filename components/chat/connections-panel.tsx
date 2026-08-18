@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { AppLogo } from '@/components/landing/parts';
+import { subscribeToConnectionEvents } from '@/lib/connection-events';
 import type { AppConnection } from '@/lib/types';
 
 type AuthHeaders = () => Promise<Record<string, string>>;
@@ -19,6 +20,7 @@ export function ConnectionsPanel({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busySlug, setBusySlug] = useState<string | null>(null);
+  const [filter, setFilter] = useState<'all' | 'connected' | 'available'>('all');
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -66,6 +68,13 @@ export function ConnectionsPanel({
     };
   }, [open, refresh]);
 
+  // Composio callback page notifies us as soon as auth completes.
+  useEffect(() => {
+    return subscribeToConnectionEvents(() => {
+      refresh();
+    });
+  }, [refresh]);
+
   const connect = async (slug: string) => {
     setBusySlug(slug);
     setError(null);
@@ -85,7 +94,7 @@ export function ConnectionsPanel({
       if (!res.ok || !body.redirectUrl) {
         throw new Error(body.error || 'Could not start connection');
       }
-      window.open(body.redirectUrl, '_blank', 'noopener,noreferrer');
+      window.open(body.redirectUrl, 'mysakhi-oauth');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not start connection');
     } finally {
@@ -138,15 +147,15 @@ export function ConnectionsPanel({
           open ? 'visible translate-x-0' : 'invisible translate-x-full'
         }`}
       >
-        <div className="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line px-4">
+        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-line px-4">
           <div className="min-w-0">
             <h2
               id="connections-title"
-              className="font-display text-base font-semibold tracking-tight text-fg"
+              className="font-display text-[16px] font-medium tracking-tight text-fg"
             >
               Connections
             </h2>
-            <p className="truncate text-sm text-fg-subtle">
+            <p className="truncate text-[13px] text-fg-subtle">
               Apps Sakhi can use on your behalf
             </p>
           </div>
@@ -176,10 +185,50 @@ export function ConnectionsPanel({
           )}
 
           {loading && connections.length === 0 ? (
-            <p className="px-2 py-6 text-base text-fg-subtle">Loading apps…</p>
+            <p className="px-2 py-6 text-[15px] text-fg-subtle">Loading apps…</p>
           ) : (
-            <ul className="space-y-0.5">
-              {connections.map(connection => {
+            <>
+              <div className="mb-3 flex gap-1 px-1">
+                {(
+                  [
+                    ['all', 'All', connections.length],
+                    [
+                      'connected',
+                      'Connected',
+                      connections.filter(c => c.status === 'connected').length,
+                    ],
+                    [
+                      'available',
+                      'Available',
+                      connections.filter(c => c.status !== 'connected').length,
+                    ],
+                  ] as const
+                ).map(([id, label, count]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setFilter(id)}
+                    className={`rounded-[8px] px-2.5 py-1 text-[12.5px] transition-colors ${
+                      filter === id
+                        ? 'bg-overlay text-fg'
+                        : 'text-fg-subtle hover:text-fg'
+                    }`}
+                  >
+                    {label}
+                    <span className="ml-1.5 font-mono text-[11px] text-fg-faint">
+                      {count}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <ul className="space-y-0.5">
+              {connections
+                .filter(connection => {
+                  if (filter === 'connected') return connection.status === 'connected';
+                  if (filter === 'available') return connection.status !== 'connected';
+                  return true;
+                })
+                .map(connection => {
                 const connected = connection.status === 'connected';
                 const busy = busySlug === connection.slug;
                 return (
@@ -227,7 +276,8 @@ export function ConnectionsPanel({
                   </li>
                 );
               })}
-            </ul>
+              </ul>
+            </>
           )}
         </div>
       </aside>

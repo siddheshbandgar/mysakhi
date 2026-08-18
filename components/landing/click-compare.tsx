@@ -229,10 +229,10 @@ export function ClickCompare() {
               setPinned(true);
               setIdx(i);
             }}
-            className={`flex items-center gap-2.5 rounded-xl border py-2 pl-2 pr-4 text-sm transition-colors ${
+            className={`flex items-center gap-2.5 rounded-[10px] py-2 pl-2 pr-3.5 text-[13.5px] transition-colors ${
               i === idx
-                ? "border-[var(--accent-line)] bg-[var(--accent-wash)] text-fg"
-                : "border-line text-fg-muted hover:border-line-strong hover:text-fg"
+                ? 'bg-[var(--accent-wash)] text-fg shadow-[0_0_0_1px_var(--accent-line)]'
+                : 'text-fg-muted hover:bg-raised hover:text-fg'
             }`}
           >
             <span className="flex -space-x-1.5">
@@ -253,11 +253,11 @@ export function ClickCompare() {
 
       <div className="mt-10 grid gap-5 lg:grid-cols-2">
         {/* -------------------------------------------------- the long way */}
-        <div className="rounded-2xl border border-line bg-raised p-6 sm:p-7">
+        <div className="rounded-[16px] bg-raised p-6 shadow-[var(--shadow-card)] sm:p-7">
           <p className="text-sm font-medium text-fg-subtle">On your own</p>
 
           <p className="mt-5 flex items-baseline gap-2.5">
-            <span className="font-display text-5xl font-semibold tabular-nums text-fg">
+            <span className="font-display text-5xl font-medium tabular-nums text-fg">
               {task.clicks}
             </span>
             <span className="text-base text-fg-muted">clicks</span>
@@ -285,7 +285,7 @@ export function ClickCompare() {
         </div>
 
         {/* ------------------------------------------------- the short way */}
-        <div className="relative overflow-hidden rounded-2xl border border-[var(--accent-line)] bg-raised p-6 sm:p-7">
+        <div className="relative overflow-hidden rounded-[16px] bg-raised p-6 shadow-[var(--shadow-card)] sm:p-7">
           <div
             className="pointer-events-none absolute inset-0 bg-[var(--accent-wash)]"
             aria-hidden="true"
@@ -294,7 +294,7 @@ export function ClickCompare() {
             <p className="text-sm font-medium text-accent">With MySakhi</p>
 
             <p className="mt-5 flex items-baseline gap-2.5">
-              <span className="font-display text-5xl font-semibold tabular-nums text-fg">
+              <span className="font-display text-5xl font-medium tabular-nums text-fg">
                 1
               </span>
               <span className="text-base text-fg-muted">

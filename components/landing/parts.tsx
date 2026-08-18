@@ -25,7 +25,7 @@ export function AppLogo({
 
   if (!url) {
     return (
-      <span className={`${shell} text-xs font-semibold text-[#3d463f]`}>
+      <span className={`${shell} text-xs font-semibold text-[#3d322b]`}>
         {name.charAt(0)}
       </span>
     );
@@ -86,7 +86,7 @@ export function CallToAction({
   return (
     <Link
       href={href}
-      className={`group inline-flex items-center gap-2.5 rounded-xl bg-solid px-6 py-3.5 text-base font-semibold text-on-solid transition-colors hover:bg-solid-hover ${className}`}
+      className={`group inline-flex items-center gap-2.5 rounded-[10px] bg-solid px-5 py-3 text-[15px] font-semibold text-on-solid shadow-[var(--shadow-btn)] transition-colors hover:bg-solid-hover ${className}`}
     >
       {children}
       <span className="transition-transform duration-200 ease-swift group-hover:translate-x-0.5">

@@ -1,32 +1,32 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Source_Sans_3 } from "next/font/google";
+import { Figtree, Fraunces } from "next/font/google";
 import { AuthProvider } from "@/components/auth-provider";
 import "./globals.css";
 
-// Brand / display voice — distinctive grotesk, not a default system stack.
-const bricolage = Bricolage_Grotesque({
+// Display voice — a slightly wonky optical serif. Reads as a letter,
+// not as a SaaS wordmark.
+const fraunces = Fraunces({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-bricolage",
+  variable: "--font-fraunces",
 });
 
-// UI + transcript body — designed for long reading at comfortable sizes.
-const sourceSans = Source_Sans_3({
+// UI + transcripts — warm grotesque, not Inter/Geist.
+const figtree = Figtree({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-source-sans",
+  variable: "--font-figtree",
 });
 
 export const metadata: Metadata = {
-  title: "MySakhi · Get ahead. Just ask.",
+  title: "MySakhi · A companion who does the errand",
   description:
-    "Your AI friend for getting ahead: ask in a sentence and it does the errand for you, inside Gmail, Calendar, Notion, Slack, GitHub and 200+ more.",
+    "Sakhi means companion. Ask in a sentence and it does the work inside Gmail, Calendar, Notion, Slack, GitHub and 200+ more.",
 };
 
-// Resolves the theme before first paint, so the page never renders in the
-// wrong one and then corrects itself. Sets data-theme, which globals.css
-// turns into a `color-scheme` — the single lever every token reads.
-const THEME_BOOTSTRAP = `(function(){try{var t=localStorage.getItem('mysakhi-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}document.documentElement.dataset.theme=t;}catch(e){}})();`;
+// Resolves theme before first paint. Valid ids: dark|light|ocean|ink|stone|dawn.
+// Also sets data-mode (light|dark) for chrome that only cares about contrast.
+const THEME_BOOTSTRAP = `(function(){try{var ids={dark:1,light:1,ocean:1,ink:1,stone:1,dawn:1};var modes={dark:"dark",light:"light",ocean:"dark",ink:"dark",stone:"light",dawn:"light"};var t=localStorage.getItem("mysakhi-theme");if(!ids[t]){t=window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";}document.documentElement.dataset.theme=t;document.documentElement.dataset.mode=modes[t]||"dark";}catch(e){document.documentElement.dataset.theme="dark";document.documentElement.dataset.mode="dark";}})();`;
 
 export default function RootLayout({
   children,
@@ -36,7 +36,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bricolage.variable} ${sourceSans.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${figtree.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

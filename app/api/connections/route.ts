@@ -1,3 +1,4 @@
+import { connectionCallbackUrl, getAppOrigin } from '@/lib/app-url';
 import { verifyRequestUser } from '@/lib/firebase-admin';
 import {
   listConnections,
@@ -49,7 +50,9 @@ export async function POST(req: Request) {
   }
 
   try {
-    const redirectUrl = await startConnection(uid, toolkit);
+    const origin = getAppOrigin(req);
+    const callbackUrl = connectionCallbackUrl(origin, toolkit);
+    const redirectUrl = await startConnection(uid, toolkit, callbackUrl);
     return Response.json({ redirectUrl });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to start connection';

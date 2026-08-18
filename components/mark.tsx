@@ -1,10 +1,10 @@
 /**
- * The MySakhi mark: a sprout. Growth, not a rocket — matches the forest
- * accent and the calmer product voice.
+ * The MySakhi mark: a handmade paisley — the mango/ambi motif, drawn
+ * like a brush comma rather than a geometric sprout or AI orb.
  *
- * The leading leaf carries the accent and the trailing one takes the text
- * colour, so the mark inverts cleanly between themes. Both leaves are filled
- * rather than outlined so they stay legible at favicon sizes.
+ * Two shapes share the same stem of a curl: the outer leaf takes the
+ * current text colour, the inner companion takes the accent, so the
+ * mark stays legible in mono and inverts cleanly across themes.
  */
 export function Mark({
   className = "h-5 w-5",
@@ -16,20 +16,13 @@ export function Mark({
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
       <path
-        d="M11.4 21.6C11.4 16 11.9 12.6 13.7 9.8"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-      />
-      <path
-        d="M10.7 14.6C9.1 11.7 6 10.4 2.9 10.9C3.9 14.1 6.8 16.7 10.7 14.6Z"
+        d="M13.7 2.15c4.85.55 8.35 4.45 8.05 9.35-.35 5.55-4.85 9.85-10.15 9.55-3.35-.2-5.35-2.55-4.85-5.15.45-2.35 2.85-3.05 4.55-1.85 1.85 1.3 2.85-.55 2.55-2.75-.4-2.95-3.05-5.15-5.85-4.55 1.35-2.85 3.35-4.85 5.7-4.6Z"
         fill="currentColor"
       />
       <path
-        d="M13.2 10.7C14.1 6.1 17.3 3 20.7 2C20.7 6.4 18.2 10.9 13.2 10.7Z"
+        d="M15.55 6.85c2.35.85 3.65 3.35 3.05 5.55-.55 2.05-2.65 3.15-4.25 2.35-1.35-.7-1.15-2.25.05-3.05 1-.7 1.15-1.85.45-2.55-.45-.45.05-1.55.7-2.3Z"
         fill={mono ? "currentColor" : "var(--color-accent)"}
-        opacity={mono ? 0.6 : undefined}
+        opacity={mono ? 0.45 : undefined}
       />
     </svg>
   );

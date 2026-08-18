@@ -5,99 +5,34 @@ import { HeroIntro } from "@/components/landing/hero-intro";
 import { HeroStage } from "@/components/landing/hero-stage";
 import { Arrow, CallToAction, Mark } from "@/components/landing/parts";
 
-/**
- * Three claims, and a glyph for each drawn from the product's own UI
- * rather than from an icon set: the tool chip, the run log, the thread.
- */
 const PROMISES = [
-  { icon: ChipGlyph, text: "Does it, doesn't describe it" },
-  { icon: LogGlyph, text: "Every step in the open" },
-  { icon: ThreadGlyph, text: "Picks up where you left off" },
+  { n: "01", text: "Does it, doesn’t describe it" },
+  { n: "02", text: "Every step in the open" },
+  { n: "03", text: "Picks up where you left off" },
 ];
-
-function ChipGlyph() {
-  return (
-    <svg viewBox="0 0 18 18" aria-hidden="true" className="h-5 w-5">
-      <rect
-        x="1.4"
-        y="4.3"
-        width="15.2"
-        height="9.4"
-        rx="3.3"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.35"
-      />
-      <path
-        d="M5.5 9.1 7.7 11.3 12.3 6.8"
-        fill="none"
-        stroke="var(--color-accent)"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function LogGlyph() {
-  return (
-    <svg viewBox="0 0 18 18" aria-hidden="true" className="h-5 w-5">
-      <rect x="1.6" y="3" width="3.2" height="3.2" rx="1.1" fill="var(--color-accent)" />
-      <rect x="1.6" y="7.4" width="3.2" height="3.2" rx="1.1" fill="currentColor" />
-      <rect x="1.6" y="11.8" width="3.2" height="3.2" rx="1.1" fill="currentColor" />
-      <g stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-        <path d="M7.3 4.6h9.1" />
-        <path d="M7.3 9h6.3" />
-        <path d="M7.3 13.4h7.7" />
-      </g>
-    </svg>
-  );
-}
-
-function ThreadGlyph() {
-  return (
-    <svg viewBox="0 0 18 18" aria-hidden="true" className="h-5 w-5">
-      <path
-        d="M4 5v5.1a3.2 3.2 0 0 0 3.2 3.2h5.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <circle cx="4" cy="3.6" r="1.7" fill="currentColor" />
-      <circle cx="14.3" cy="13.3" r="2.2" fill="var(--color-accent)" />
-    </svg>
-  );
-}
 
 export default function Home() {
   return (
     <div className="min-h-dvh bg-canvas text-fg">
-      {/* ---------------------------------------------------------- hero */}
       <section className="relative isolate overflow-hidden">
         <div className="atmosphere" aria-hidden="true" />
-        <div className="hero-mist" aria-hidden="true">
-          <span className="hero-orb hero-orb-a" />
-          <span className="hero-orb hero-orb-b" />
-          <span className="hero-orb hero-orb-c" />
-        </div>
+        <div className="hero-mist" aria-hidden="true" />
         <div className="horizon bottom-0" aria-hidden="true" />
 
-        <div className="relative z-10 mx-auto max-w-[1120px] px-5 sm:px-8">
+        <div className="relative z-10 mx-auto max-w-[1180px] px-5 sm:px-8">
           <header className="hero-fade flex h-[4.25rem] items-center justify-between">
             <Link
               href="/"
               className="flex items-center gap-2.5 text-fg transition-opacity hover:opacity-80"
             >
               <Mark className="h-6 w-6" />
-              <span className="font-display text-base font-semibold tracking-tight">
+              <span className="font-display text-[17px] font-medium tracking-tight">
                 MySakhi
               </span>
             </Link>
             <Link
               href="/chat"
-              className="group flex items-center gap-2 text-base text-fg-muted transition-colors hover:text-fg"
+              className="group flex items-center gap-2 text-[15px] text-fg-muted transition-colors hover:text-fg"
             >
               Open workspace
               <span className="transition-transform duration-200 ease-swift group-hover:translate-x-0.5">
@@ -106,33 +41,33 @@ export default function Home() {
             </Link>
           </header>
 
-          <HeroIntro />
-        </div>
-
-        <div className="stage-land relative z-10 px-5 pb-20 sm:px-8 sm:pb-28">
-          <HeroStage />
+          <div className="grid items-center gap-10 pb-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:pb-24 lg:pt-2">
+            <HeroIntro />
+            <div className="stage-land">
+              <HeroStage />
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* -------------------------------------------------- works inside */}
-      <section className="overflow-hidden pt-12 sm:pt-14">
+      <section className="overflow-hidden pt-6 sm:pt-8">
         <AppMarquee />
-        <p className="mt-8 px-5 text-center text-sm text-fg-subtle">
-          The apps you use every day — and 200+ more.
+        <p className="mt-7 px-5 text-center text-[13px] text-fg-faint">
+          The apps already on your desk — and two hundred more.
         </p>
       </section>
 
-      {/* ------------------------------------------------ count the clicks */}
       <section
         id="clicks"
-        className="mx-auto max-w-[1120px] scroll-mt-10 px-5 pt-24 sm:px-8 sm:pt-32"
+        className="mx-auto max-w-[1180px] scroll-mt-10 px-5 pt-24 sm:px-8 sm:pt-32"
       >
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
+        <div className="max-w-xl">
+          <p className="kicker">The long way</p>
+          <h2 className="mt-3 font-display text-[2.15rem] font-medium tracking-[-0.03em] text-balance sm:text-[2.75rem]">
             Count the clicks.
           </h2>
-          <p className="mt-4 text-lg text-fg-muted">
-            Same errand, both ways.
+          <p className="mt-4 text-[17px] leading-relaxed text-fg-muted">
+            Same errand, both ways. One of them asks you to stay.
           </p>
         </div>
 
@@ -141,41 +76,50 @@ export default function Home() {
         </div>
       </section>
 
-      {/* -------------------------------------------------------- promises */}
-      <section className="mx-auto max-w-[1120px] px-5 pt-24 sm:px-8 sm:pt-32">
-        <ul className="grid gap-8 border-t border-line pt-10 sm:grid-cols-3 sm:gap-6">
-          {PROMISES.map(({ icon: Icon, text }) => (
-            <li key={text} className="flex items-start gap-3.5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line bg-raised text-fg-subtle">
-                <Icon />
-              </span>
-              <span className="pt-1.5 text-base leading-snug text-fg-muted">
+      <section className="mx-auto max-w-[1180px] px-5 pt-24 sm:px-8 sm:pt-32">
+        <ul className="grid gap-0 border-t border-line sm:grid-cols-3">
+          {PROMISES.map(({ n, text }) => (
+            <li
+              key={n}
+              className="border-line py-8 sm:border-r sm:px-8 sm:py-10 sm:first:pl-0 sm:last:border-r-0 sm:last:pr-0"
+            >
+              <p className="font-mono text-[12px] tabular-nums text-fg-faint">
+                {n}
+              </p>
+              <p className="mt-4 font-display text-[1.35rem] font-medium leading-snug tracking-[-0.02em] text-fg">
                 {text}
-              </span>
+              </p>
             </li>
           ))}
         </ul>
       </section>
 
-      {/* ---------------------------------------------------- closing note */}
       <section className="relative isolate mt-24 overflow-hidden border-t border-line sm:mt-32">
         <div className="atmosphere soft" aria-hidden="true" />
-        <div className="relative z-10 mx-auto max-w-[1120px] px-5 py-20 text-center sm:px-8 sm:py-24">
-          <h2 className="font-display text-3xl font-semibold tracking-[-0.02em] text-balance sm:text-4xl">
+        <div className="relative z-10 mx-auto max-w-[1180px] px-5 py-20 sm:px-8 sm:py-24">
+          <p className="kicker">Whenever you’re ready</p>
+          <h2 className="mt-4 max-w-xl font-display text-[2.15rem] font-medium tracking-[-0.03em] text-balance sm:text-[2.75rem]">
             Hand something over.
           </h2>
-          <CallToAction href="/chat" className="mt-9">
+          <CallToAction href="/chat" className="mt-8">
             Start a conversation
           </CallToAction>
         </div>
       </section>
 
-      <footer className="mx-auto max-w-[1120px] px-5 pb-12 sm:px-8">
-        <div className="flex items-center gap-2.5 border-t border-line pt-8">
-          <Mark className="h-5 w-5 text-fg-subtle" />
-          <span className="font-display text-sm font-medium text-fg-subtle">
-            MySakhi
+      <footer className="mx-auto max-w-[1180px] px-5 pb-12 sm:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-8">
+          <span className="flex items-center gap-2.5">
+            <Mark className="h-5 w-5 text-fg-subtle" />
+            <span className="font-display text-[15px] font-medium text-fg-subtle">
+              MySakhi
+            </span>
           </span>
+          <p className="text-[13px] text-fg-faint">
+            <span className="font-deva text-fg-subtle">सखी</span>
+            <span className="mx-1.5">·</span>
+            a companion for the work that lives in your apps
+          </p>
         </div>
       </footer>
     </div>

@@ -5,13 +5,16 @@ import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, generateId, type UIMessage } from 'ai';
 import { useAuth } from '@/components/auth-provider';
 import { Mark } from '@/components/mark';
+import { LoadingState } from '@/components/chat/loading-state';
 import { Message } from '@/components/chat/message';
-import { ModelPicker } from '@/components/chat/model-picker';
+import { PromptBar } from '@/components/chat/prompt-bar';
 import { ConnectionsPanel } from '@/components/chat/connections-panel';
+import { RecommendationCard } from '@/components/chat/recommendation-card';
 import { Sidebar } from '@/components/chat/sidebar';
+import { ThemePicker } from '@/components/chat/theme-picker';
 import { signInWithGoogle, signOut } from '@/lib/firebase';
+import { subscribeToConnectionEvents } from '@/lib/connection-events';
 import { DEFAULT_MODEL_ID } from '@/lib/models';
-import { logoUrl } from '@/lib/tool-display';
 import type { ChatMeta } from '@/lib/types';
 
 // Openers written as whole sentences, the way someone would actually
@@ -40,85 +43,6 @@ const SUGGESTIONS = [
   },
 ];
 
-/**
- * Flips `data-theme` on <html> and remembers it. Deliberately holds no React
- * state: the attribute is the source of truth, the two icons are swapped by
- * CSS, and the label is static — so there is nothing to hydrate and nothing
- * to flash.
- */
-function ThemeToggle() {
-  return (
-    <button
-      type="button"
-      onClick={() => {
-        const root = document.documentElement;
-        const next = root.dataset.theme === 'light' ? 'dark' : 'light';
-        root.dataset.theme = next;
-        try {
-          localStorage.setItem('mysakhi-theme', next);
-        } catch {
-          // private mode — the choice just won't persist
-        }
-      }}
-      aria-label="Toggle light and dark theme"
-      title="Toggle light and dark theme"
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-fg-muted transition-colors hover:bg-raised hover:text-fg"
-    >
-      {/* Shown in dark → switches to light */}
-      <svg
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-        className="when-dark h-[18px] w-[18px]"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-      >
-        <circle cx="8" cy="8" r="2.9" />
-        <path d="M8 1.6v1.5M8 12.9v1.5M14.4 8h-1.5M3.1 8H1.6M12.5 3.5l-1.1 1.1M4.6 11.4l-1.1 1.1M12.5 12.5l-1.1-1.1M4.6 4.6 3.5 3.5" />
-      </svg>
-      {/* Shown in light → switches to dark */}
-      <svg
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-        className="when-light h-[18px] w-[18px]"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M13.4 9.6A5.8 5.8 0 0 1 6.4 2.6a5.8 5.8 0 1 0 7 7Z" />
-      </svg>
-    </button>
-  );
-}
-
-/** The real logo of a real app, so the first screen names what it reaches. */
-function AppMark({ slug, name }: { slug: string; name: string }) {
-  const url = logoUrl(slug);
-  const [failed, setFailed] = useState(false);
-  const base = 'h-6 w-6 shrink-0 rounded-lg ring-1 ring-line';
-  if (!url || failed) {
-    return (
-      <span
-        className={`${base} flex items-center justify-center bg-overlay text-xs font-semibold uppercase text-fg-muted`}
-      >
-        {name.charAt(0)}
-      </span>
-    );
-  }
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- remote CDN logos, next/image needs domain config
-    <img
-      src={url}
-      alt=""
-      className={`${base} object-contain`}
-      onError={() => setFailed(true)}
-    />
-  );
-}
-
 export default function ChatPage() {
   const { user, localMode } = useAuth();
 
@@ -133,18 +57,24 @@ export default function ChatPage() {
   if (!localMode && user === null) {
     return (
       <Shell>
-        <div>
-          <Mark className="h-9 w-9 text-fg" />
-          <h1 className="mt-8 font-display text-3xl font-semibold tracking-[-0.02em] text-fg">
-            Sign in to continue
-          </h1>
-          <p className="mt-3 text-lg leading-7 text-fg-muted">
-            MySakhi works across your connected apps, so it needs to know who
+        <p className="flex items-baseline gap-2.5 text-[13px] text-fg-subtle">
+          <span className="font-deva text-[15px] text-accent">सखी</span>
+          <span aria-hidden="true" className="text-fg-faint">
+            ·
+          </span>
+          <span>companion</span>
+        </p>
+        <Mark className="mt-6 h-9 w-9 text-fg" />
+        <h1 className="mt-8 font-display text-[2rem] font-medium tracking-[-0.03em] text-fg">
+          Sign in to continue
+        </h1>
+          <p className="mt-3 text-[16px] leading-7 text-fg-muted">
+            Sakhi works across your connected apps, so it needs to know who
             you are before it takes any action.
           </p>
           <button
             onClick={() => signInWithGoogle()}
-            className="mt-8 flex w-full items-center justify-center gap-2.5 rounded-xl bg-solid px-4 py-3.5 text-base font-semibold text-on-solid transition-colors hover:bg-solid-hover"
+            className="mt-8 flex w-full items-center justify-center gap-2.5 rounded-[10px] bg-solid px-4 py-3.5 text-[15px] font-semibold text-on-solid shadow-[var(--shadow-btn)] transition-colors hover:bg-solid-hover"
           >
             <GoogleGlyph />
             Continue with Google
@@ -152,7 +82,6 @@ export default function ChatPage() {
           <p className="mt-4 text-sm leading-6 text-fg-subtle">
             You stay in control. Every action is shown to you as it happens.
           </p>
-        </div>
       </Shell>
     );
   }
@@ -184,12 +113,14 @@ function GoogleGlyph() {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative isolate flex h-dvh flex-col items-center justify-center overflow-hidden bg-canvas px-6">
+    <div className="relative isolate flex h-dvh overflow-hidden bg-canvas">
       <div className="atmosphere" aria-hidden="true" />
-      <div className="absolute right-4 top-4 z-10">
-        <ThemeToggle />
+      <div className="absolute right-5 top-4 z-10">
+        <ThemePicker />
       </div>
-      <div className="relative z-10 w-full max-w-[400px]">{children}</div>
+      <div className="relative z-10 mx-auto flex w-full max-w-[1180px] items-center px-6">
+        <div className="w-full max-w-[420px]">{children}</div>
+      </div>
     </div>
   );
 }
@@ -203,12 +134,12 @@ function ChatApp() {
   const [input, setInput] = useState('');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [connectionsOpen, setConnectionsOpen] = useState(false);
-  // Keyboard tip: always on a fresh chat; otherwise only sometimes when
-  // switching threads — never as permanent chrome under the composer.
+  // Keyboard tip: brief flash on a fresh chat; occasionally again on focus.
   const [showSendHint, setShowSendHint] = useState(true);
   const titledRef = useRef<Set<string>>(new Set());
   const bottomRef = useRef<HTMLDivElement>(null);
   const hintChatIdRef = useRef<string | null>(null);
+  const lastHintAtRef = useRef(0);
 
   const authHeaders = useCallback(async (): Promise<Record<string, string>> => {
     const token = await getToken();
@@ -246,12 +177,31 @@ function ChatApp() {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  // Decide the send-hint once per chat thread (not on every render).
+  // Fresh empty chat: show the hint briefly. Switching threads: rarely.
   useEffect(() => {
     if (hintChatIdRef.current === chatId) return;
     hintChatIdRef.current = chatId;
-    setShowSendHint(messages.length === 0 || Math.random() < 0.28);
+    if (messages.length === 0 || Math.random() < 0.12) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time per-thread hint policy
+      setShowSendHint(true);
+      lastHintAtRef.current = Date.now();
+    } else {
+      setShowSendHint(false);
+    }
   }, [chatId, messages.length]);
+
+  useEffect(() => {
+    if (!showSendHint) return;
+    const ms = messages.length === 0 ? 3800 : 2600;
+    const t = window.setTimeout(() => setShowSendHint(false), ms);
+    return () => window.clearTimeout(t);
+  }, [showSendHint, messages.length]);
+
+  useEffect(() => {
+    return subscribeToConnectionEvents(() => {
+      setConnectionsOpen(false);
+    });
+  }, []);
 
   // Auto-title after the first completed exchange.
   useEffect(() => {
@@ -322,9 +272,16 @@ function ChatApp() {
   const busy = status === 'streaming' || status === 'submitted';
   const awaitingFirstToken =
     status === 'submitted' && messages.at(-1)?.role === 'user';
+  const lastMessage = messages.at(-1);
+  const lastUserText = [...messages]
+    .reverse()
+    .find(m => m.role === 'user')
+    ?.parts.filter(p => p.type === 'text')
+    .map(p => (p as { text: string }).text)
+    .join('') ?? '';
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-canvas text-fg">
+    <div className="chat-shell flex h-dvh overflow-hidden bg-panel text-fg">
       <Sidebar
         chats={chats}
         activeChatId={chatId}
@@ -349,18 +306,15 @@ function ChatApp() {
         authHeaders={authHeaders}
       />
 
-      {/* The light gathers where you speak: the bloom is anchored to the
-          bottom of the column, so the composer sits in the warm part. */}
-      <main className="relative isolate flex min-w-0 flex-1 flex-col">
-        <div className="atmosphere soft" aria-hidden="true" />
-        <header className="relative z-10 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-line px-3 sm:px-5">
+      <main className="relative isolate flex min-w-0 flex-1 flex-col overflow-hidden bg-canvas">
+        <header className="relative z-20 flex h-12 shrink-0 items-center justify-between gap-3 px-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-2">
             <button
               onClick={() => setMobileSidebarOpen(true)}
               aria-label="Open navigation"
-              className="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-fg-muted transition-colors hover:bg-raised hover:text-fg md:hidden"
+              className="-ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] text-fg-muted transition-colors hover:bg-raised hover:text-fg md:hidden"
             >
-              <svg viewBox="0 0 16 16" aria-hidden="true" className="h-[18px] w-[18px]">
+              <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4">
                 <path
                   d="M2.6 4.5h10.8M2.6 8h10.8M2.6 11.5h10.8"
                   fill="none"
@@ -370,62 +324,43 @@ function ChatApp() {
                 />
               </svg>
             </button>
-            <h1 className="truncate text-base font-medium text-fg">
-              {chats.find(c => c.id === chatId)?.title ?? 'New chat'}
-            </h1>
+            <span className="flex min-w-0 items-center gap-2">
+              <h1 className="truncate font-display text-[15px] font-medium tracking-[-0.015em] text-fg">
+                {chats.find(c => c.id === chatId)?.title ?? 'New conversation'}
+              </h1>
+            </span>
           </div>
           <div className="flex shrink-0 items-center gap-1">
-            <ThemeToggle />
-            <ModelPicker value={model} onChange={setModel} />
+            <ThemePicker />
           </div>
         </header>
 
         <div className="relative z-10 flex-1 overflow-y-auto">
-          <div className="mx-auto flex w-full max-w-[760px] flex-col gap-8 px-4 py-9 sm:px-6">
+          <div className="mx-auto flex w-full max-w-[760px] flex-col gap-7 px-4 pb-36 pt-7 sm:px-7">
             {messages.length === 0 && (
-              <div className="rise mt-4 text-center sm:mt-[4vh]">
-                <Mark className="mx-auto h-10 w-10 text-fg" />
-                <h2 className="mt-8 font-display text-3xl font-semibold tracking-[-0.025em] text-fg sm:text-5xl">
-                  What needs doing?
+              <div
+                className="mx-auto mt-[5vh] w-full max-w-[620px]"
+                style={{ animation: 'fade-up 450ms var(--ease-swift) both' }}
+              >
+                <Mark className="size-8 text-fg" />
+                <h2 className="mt-6 max-w-lg font-display text-[2.15rem] font-medium leading-[1.08] tracking-[-0.035em] text-fg sm:text-[2.75rem]">
+                  I&apos;m here.
                 </h2>
-                <p className="mx-auto mt-5 max-w-lg text-lg leading-relaxed text-fg-muted">
-                  Ask the way you&apos;d ask a friend. I&apos;ll go and do it
-                  across your apps, and show you every step on the way.
+                <p className="mt-3 max-w-[28rem] text-[15.5px] leading-[1.65] text-fg-muted">
+                  Ask in a sentence. I&apos;ll work through your apps and keep
+                  every step visible.
                 </p>
 
-                <ul className="mx-auto mt-10 max-w-xl space-y-2.5 text-left">
+                <p className="kicker mt-9">Start with a task</p>
+                <ul className="mt-3 grid grid-cols-1 gap-2 text-left">
                   {SUGGESTIONS.map(s => (
                     <li key={s.text}>
-                      <button
-                        onClick={() => submit(s.text)}
-                        aria-label={s.text}
-                        className="group flex w-full items-center gap-3.5 rounded-2xl border border-line bg-raised px-4 py-3.5 text-left transition-colors hover:border-line-strong hover:bg-overlay"
-                      >
-                        <AppMark slug={s.app} name={s.hint} />
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-base leading-6 text-fg-muted transition-colors group-hover:text-fg">
-                            &ldquo;{s.text}&rdquo;
-                          </span>
-                          <span className="mt-1 block text-sm text-fg-subtle">
-                            {s.hint}
-                          </span>
-                        </span>
-                        <span
-                          aria-hidden="true"
-                          className="shrink-0 text-fg-faint opacity-0 transition-all duration-200 ease-swift group-hover:translate-x-0.5 group-hover:opacity-100"
-                        >
-                          <svg viewBox="0 0 12 12" className="h-3.5 w-3.5">
-                            <path
-                              d="M2.6 6h6.8M6.6 3.2 9.4 6l-2.8 2.8"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.3"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            />
-                          </svg>
-                        </span>
-                      </button>
+                      <RecommendationCard
+                        text={s.text}
+                        hint={s.hint}
+                        app={s.app}
+                        onAccept={() => submit(s.text)}
+                      />
                     </li>
                   ))}
                 </ul>
@@ -433,25 +368,34 @@ function ChatApp() {
             )}
 
             {messages.map(m => (
-              <Message key={m.id} message={m} />
+              <Message
+                key={m.id}
+                message={m}
+                streaming={
+                  status === 'streaming' &&
+                  m.id === lastMessage?.id &&
+                  m.role === 'assistant'
+                }
+                showFollowUps={
+                  status === 'ready' &&
+                  m.id === lastMessage?.id &&
+                  m.role === 'assistant'
+                }
+                userText={lastUserText}
+                onFollowUp={submit}
+              />
             ))}
 
             {awaitingFirstToken && (
-              <div className="rise flex items-center gap-4">
-                <span
-                  aria-hidden="true"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line bg-raised text-fg-subtle"
-                >
-                  <Mark className="breathe h-4 w-4" />
-                </span>
-                <span className="text-base text-fg-subtle">Thinking…</span>
+              <div>
+                <LoadingState label="Thinking" variant="Drive" />
               </div>
             )}
 
             {error && (
               <p
                 role="alert"
-                className="rounded-xl border border-[var(--danger-line)] bg-[var(--danger-wash)] px-4 py-3 text-base leading-7 text-danger"
+                className="rounded-[10px] border border-[var(--danger-line)] bg-[var(--danger-wash)] px-3.5 py-2.5 text-[13.5px] leading-6 text-danger"
               >
                 {error.message}
               </p>
@@ -460,96 +404,38 @@ function ChatApp() {
           </div>
         </div>
 
-        <footer className="relative z-10 shrink-0 px-4 pb-5 sm:px-6 sm:pb-6">
+        <footer className="absolute inset-x-0 bottom-0 z-20 px-3 pb-3 pt-12 sm:px-5 sm:pb-4">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 -top-10 h-10 bg-[linear-gradient(to_bottom,transparent,var(--color-canvas))]"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent_0%,var(--color-canvas)_42%,var(--color-canvas)_100%)]"
           />
           <form
             onSubmit={e => {
               e.preventDefault();
               submit(input);
             }}
-            className="mx-auto w-full max-w-[760px]"
+            className="relative mx-auto w-full max-w-[760px]"
           >
-            <div className="rounded-2xl border border-line bg-raised transition-colors duration-200 focus-within:border-accent">
-              <textarea
-                value={input}
-                onChange={e => setInput(e.target.value)}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    submit(input);
-                  }
-                }}
-                rows={1}
-                placeholder="Ask Sakhi to do something…"
-                aria-label="Message Sakhi"
-                className="block max-h-48 min-h-[52px] w-full resize-none bg-transparent px-5 pb-1.5 pt-4 text-lg leading-7 text-fg outline-none placeholder:text-fg-faint"
-              />
-              <div className="flex items-center justify-between gap-3 px-3.5 pb-3">
-                {showSendHint ? (
-                  <p className="rise hidden min-w-0 select-none pl-1.5 text-sm text-fg-subtle sm:block">
-                    <kbd className="font-sans">Enter</kbd> to send ·{' '}
-                    <kbd className="font-sans">Shift</kbd> +{' '}
-                    <kbd className="font-sans">Enter</kbd> for a new line
-                  </p>
-                ) : (
-                  <span className="hidden sm:block" />
-                )}
-                <span className="sm:hidden" />
-                {busy ? (
-                  <button
-                    type="button"
-                    onClick={() => stop()}
-                    aria-label="Stop generating"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-line-strong bg-canvas text-accent transition-colors hover:bg-overlay"
-                  >
-                    <svg
-                      viewBox="0 0 16 16"
-                      aria-hidden="true"
-                      className="h-3.5 w-3.5"
-                    >
-                      <rect
-                        x="3.5"
-                        y="3.5"
-                        width="9"
-                        height="9"
-                        rx="1.6"
-                        fill="currentColor"
-                      />
-                    </svg>
-                  </button>
-                ) : (
-                  <button
-                    type="submit"
-                    disabled={!input.trim()}
-                    aria-label="Send message"
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-solid text-on-solid transition-colors duration-200 hover:bg-solid-hover disabled:bg-overlay disabled:text-fg-faint"
-                  >
-                    <svg
-                      viewBox="0 0 16 16"
-                      aria-hidden="true"
-                      className="h-4 w-4"
-                    >
-                      <path
-                        d="M8 12.6V3.8M4.4 7.2 8 3.6l3.6 3.6"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                  </button>
-                )}
-              </div>
-            </div>
+            <PromptBar
+              value={input}
+              onChange={setInput}
+              onSubmit={() => submit(input)}
+              busy={busy}
+              onStop={stop}
+              model={model}
+              onModelChange={setModel}
+              onOpenConnections={() => setConnectionsOpen(true)}
+              showHint={showSendHint}
+              onFocus={() => {
+                if (messages.length === 0) return;
+                const now = Date.now();
+                if (now - lastHintAtRef.current < 90_000) return;
+                if (Math.random() >= 0.12) return;
+                lastHintAtRef.current = now;
+                setShowSendHint(true);
+              }}
+            />
           </form>
-          <p className="mx-auto mt-3 max-w-[760px] text-center text-sm text-fg-subtle">
-            Sakhi can make changes in your connected apps. Review important
-            actions before they happen.
-          </p>
         </footer>
       </main>
     </div>

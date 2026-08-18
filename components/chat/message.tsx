@@ -1,13 +1,14 @@
 'use client';
 
 import type { UIMessage } from 'ai';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import { useState } from 'react';
 import { Mark } from '@/components/mark';
+import { ApprovalCard } from './approval-card';
+import { FollowUps, suggestFollowUps } from './follow-ups';
+import { StreamingText } from './streaming-text';
+import { ThinkingTrace } from './thinking-trace';
 import { ToolStatus } from './tool-status';
 
-// Pull OAuth/connect links out of MANAGE_CONNECTIONS output so the user
-// gets a proper "Connect app" card instead of hunting through JSON.
 function extractConnectUrls(output: unknown): string[] {
   const urls: string[] = [];
   const scan = (v: unknown) => {
@@ -24,77 +25,74 @@ function extractConnectUrls(output: unknown): string[] {
   return [...new Set(urls)].slice(0, 3);
 }
 
-function ConnectCard({ url }: { url: string }) {
-  return (
-    <a
-      href={url}
-      target="_blank"
-      rel="noreferrer"
-      className="group flex w-fit items-center gap-3 rounded-xl border border-[var(--accent-line)] bg-[var(--accent-wash)] py-2.5 pl-4 pr-3 text-base font-medium text-accent transition-colors hover:border-[var(--accent-line-hover)] hover:bg-[var(--accent-wash-hover)]"
-    >
-      <span>Connect app</span>
-      <span className="text-sm font-normal text-fg-subtle">
-        authorize in a new tab
-      </span>
-      <svg viewBox="0 0 12 12" aria-hidden="true" className="h-3.5 w-3.5">
-        <path
-          d="M4.2 2.4h5.4v5.4M9.6 2.4 2.4 9.6"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    </a>
-  );
-}
-
-export function Message({ message }: { message: UIMessage }) {
+export function Message({
+  message,
+  streaming = false,
+  showFollowUps = false,
+  userText = '',
+  onFollowUp,
+}: {
+  message: UIMessage;
+  streaming?: boolean;
+  showFollowUps?: boolean;
+  userText?: string;
+  onFollowUp?: (text: string) => void;
+}) {
   const isUser = message.role === 'user';
+  const [copied, setCopied] = useState(false);
+  const allText = message.parts
+    .filter(part => part.type === 'text')
+    .map(part => (part as { text: string }).text)
+    .join('\n');
+  const lastTextIndex = message.parts.reduce(
+    (last, part, index) => (part.type === 'text' ? index : last),
+    -1,
+  );
+  const toolNames = message.parts.flatMap(part => {
+    if (part.type === 'dynamic-tool' || part.type.startsWith('tool-')) {
+      const toolPart = part as unknown as { toolName?: string; type: string };
+      return [toolPart.toolName ?? toolPart.type.replace(/^tool-/, '')];
+    }
+    return [];
+  });
 
   if (isUser) {
-    const text = message.parts
-      .filter(p => p.type === 'text')
-      .map(p => (p as { text: string }).text)
-      .join('');
     return (
-      <div className="rise flex justify-end pl-10">
-        <div className="max-w-[85%] rounded-2xl rounded-br-md border border-line bg-raised px-4 py-3 text-md leading-relaxed text-fg sm:max-w-[78%]">
-          <p className="whitespace-pre-wrap">{text}</p>
-        </div>
+      <div
+        className="flex justify-end pl-10 sm:pl-24"
+        style={{ animation: 'fade-up 400ms var(--ease-swift) both' }}
+      >
+        <p className="max-w-[88%] text-[15px] leading-[1.55] text-fg sm:max-w-[70%]">
+          {allText}
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="rise flex items-start gap-4">
-      <span
-        aria-hidden="true"
-        className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-line bg-raised text-fg-subtle"
-      >
-        <Mark className="h-4 w-4" mono />
-      </span>
-      <div className="min-w-0 flex-1 space-y-3.5">
+    <div
+      className="group/message"
+      style={{ animation: 'fade-up 400ms var(--ease-swift) both' }}
+    >
+      <div className="mb-2.5 flex items-center gap-2 text-[12px] text-fg-faint">
+        <Mark className="size-3.5" />
+        <span className="font-display text-[13px] tracking-tight text-fg-subtle">
+          Sakhi
+        </span>
+      </div>
+      <div className="min-w-0 space-y-3">
         {message.parts.map((part, i) => {
           if (part.type === 'text') {
             return (
-              <div key={i} className="md">
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                  {part.text}
-                </ReactMarkdown>
-              </div>
+              <StreamingText
+                key={i}
+                text={part.text}
+                streaming={streaming && i === lastTextIndex}
+              />
             );
           }
           if (part.type === 'reasoning') {
-            return (
-              <div key={i} className="border-l-[3px] border-line-strong pl-4">
-                <p className="mb-1.5 text-sm font-medium text-fg-subtle">
-                  Reasoning
-                </p>
-                <p className="text-base leading-7 text-fg-muted">{part.text}</p>
-              </div>
-            );
+            return <ThinkingTrace key={i} text={part.text} />;
           }
           const isToolPart =
             part.type === 'dynamic-tool' || part.type.startsWith('tool-');
@@ -115,10 +113,16 @@ export function Message({ message }: { message: UIMessage }) {
                 ? extractConnectUrls(toolPart.output)
                 : [];
             return (
-              <div key={i} className="space-y-2.5">
+              <div key={i} className="space-y-2">
                 <ToolStatus part={{ ...toolPart, toolName }} />
                 {connectUrls.map(url => (
-                  <ConnectCard key={url} url={url} />
+                  <ApprovalCard
+                    key={url}
+                    title="Connect this app before I can continue."
+                    body="Sakhi will only use what you authorise, and every step stays visible."
+                    confirmLabel="Connect app"
+                    href={url}
+                  />
                 ))}
               </div>
             );
@@ -126,6 +130,46 @@ export function Message({ message }: { message: UIMessage }) {
           return null;
         })}
       </div>
+      {!streaming && allText && (
+        <div className="mt-2 flex h-7 items-center gap-0.5 opacity-0 transition-opacity group-hover/message:opacity-100 focus-within:opacity-100">
+          <button
+            type="button"
+            aria-label="Copy response"
+            onClick={async () => {
+              await navigator.clipboard.writeText(allText);
+              setCopied(true);
+              window.setTimeout(() => setCopied(false), 1200);
+            }}
+            className="flex h-7 items-center gap-1.5 rounded-[7px] px-2 text-[11.5px] text-fg-faint transition-colors hover:bg-[var(--row-hover)] hover:text-fg-muted"
+          >
+            {copied ? <CheckIcon /> : <CopyIcon />}
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+        </div>
+      )}
+      {showFollowUps && !streaming && onFollowUp && (
+        <FollowUps
+          items={suggestFollowUps(userText, toolNames)}
+          onPick={onFollowUp}
+        />
+      )}
     </div>
+  );
+}
+
+function CopyIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.3">
+      <rect x="5.5" y="5.5" width="7" height="7" rx="1.5" />
+      <path d="M10.5 5.5V4A1.5 1.5 0 0 0 9 2.5H4A1.5 1.5 0 0 0 2.5 4v5A1.5 1.5 0 0 0 4 10.5h1.5" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m3 8.2 3.1 3.1L13 4.7" />
+    </svg>
   );
 }

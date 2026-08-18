@@ -179,6 +179,7 @@ export async function listConnections(userId: string): Promise<AppConnection[]> 
 export async function startConnection(
   userId: string,
   toolkit: string,
+  callbackUrl?: string,
 ): Promise<string> {
   if (!CONNECTABLE_TOOLKITS.includes(toolkit as (typeof CONNECTABLE_TOOLKITS)[number])) {
     throw new Error(`Unknown toolkit: ${toolkit}`);
@@ -191,7 +192,11 @@ export async function startConnection(
     throw new Error(`No auth config found for ${toolkit}`);
   }
 
-  const request = await client.connectedAccounts.link(userId, authConfig.id);
+  const request = await client.connectedAccounts.link(
+    userId,
+    authConfig.id,
+    callbackUrl ? { callbackUrl } : undefined,
+  );
   if (!request.redirectUrl) {
     throw new Error(`No redirect URL returned for ${toolkit}`);
   }
