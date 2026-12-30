@@ -5,6 +5,8 @@ import { HeroIntro } from "@/components/landing/hero-intro";
 import { HeroStage } from "@/components/landing/hero-stage";
 import { Arrow, CallToAction, Mark } from "@/components/landing/parts";
 
+const REPO_URL = "https://github.com/siddheshbandgar/mysakhi";
+
 const PROMISES = [
   { n: "01", text: "Does it, doesn’t describe it" },
   { n: "02", text: "Every step in the open" },
@@ -30,15 +32,27 @@ export default function Home() {
                 MySakhi
               </span>
             </Link>
-            <Link
-              href="/chat"
-              className="group flex items-center gap-2 text-[15px] text-fg-muted transition-colors hover:text-fg"
-            >
-              Open workspace
-              <span className="transition-transform duration-200 ease-swift group-hover:translate-x-0.5">
-                <Arrow className="h-3.5 w-3.5" />
-              </span>
-            </Link>
+            <nav className="flex items-center gap-5 text-[15px] text-fg-muted sm:gap-7">
+              <a
+                href={REPO_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="transition-colors hover:text-fg"
+              >
+                GitHub
+              </a>
+              <Link
+                href="/chat"
+                className="group flex items-center gap-2 transition-colors hover:text-fg"
+              >
+                <span>
+                  Open<span className="hidden sm:inline"> workspace</span>
+                </span>
+                <span className="transition-transform duration-200 ease-swift group-hover:translate-x-0.5">
+                  <Arrow className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+            </nav>
           </header>
 
           <div className="grid items-center gap-10 pb-16 lg:grid-cols-[1.05fr_0.95fr] lg:gap-8 lg:pb-24 lg:pt-2">
@@ -118,7 +132,15 @@ export default function Home() {
           <p className="text-[13px] text-fg-faint">
             <span className="font-deva text-fg-subtle">सखी</span>
             <span className="mx-1.5">·</span>
-            a companion for the work that lives in your apps
+            open source, and{" "}
+            <a
+              href={`${REPO_URL}/blob/main/CONTRIBUTING.md`}
+              target="_blank"
+              rel="noreferrer"
+              className="text-fg-subtle underline decoration-line-strong underline-offset-4 transition-colors hover:text-fg"
+            >
+              open to contributors
+            </a>
           </p>
         </div>
       </footer>
