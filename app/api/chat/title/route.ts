@@ -8,8 +8,8 @@ const openrouter = createOpenRouter({
   apiKey: process.env.OPENROUTER_API_KEY,
 });
 
-// Auto-title a chat from its first user message (Sakhi has the same
-// endpoint). Called fire-and-forget from the client after the first reply.
+// Auto-title a chat from its first user message. Called fire-and-forget
+// from the client after the first reply.
 export async function POST(req: Request) {
   const uid = await verifyRequestUser(req);
   if (!uid) return new Response('Unauthorized', { status: 401 });
