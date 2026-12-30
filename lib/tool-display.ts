@@ -1,6 +1,5 @@
 // Maps Composio tool slugs (e.g. GMAIL_FETCH_EMAILS, COMPOSIO_SEARCH_TOOLS)
-// to friendly UI labels + app logos — the same lookup-table approach Sakhi
-// uses. Logos come from Composio's public logo CDN.
+// to friendly UI labels + app logos. Logos come from Composio's public logo CDN.
 
 export type ToolDisplay = {
   appSlug: string;

@@ -16,7 +16,7 @@ export const CHAT_MODELS: ChatModel[] = [
   {
     id: 'deepseek/deepseek-v3.2',
     label: 'DeepSeek V3.2',
-    description: 'What Sakhi-era DeepSeek pricing looks like. $0.21/M in.',
+    description: 'Steady all-rounder. $0.21/M in.',
   },
   {
     id: 'openai/gpt-5-nano',
