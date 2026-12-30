@@ -1,0 +1,37 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please remove keys, tokens and personal data from anything you paste. For security problems, use the private form in SECURITY.md instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open /chat
+        2. Ask "..."
+        3. See the error
+    validations:
+      required: true
+  - type: checkboxes
+    id: services
+    attributes:
+      label: Which services are configured?
+      options:
+        - label: OpenRouter
+        - label: Composio
+        - label: Firebase
+  - type: textarea
+    id: details
+    attributes:
+      label: Environment and logs
+      description: Browser, Node.js version, model used, local or deployed, and any error output.
